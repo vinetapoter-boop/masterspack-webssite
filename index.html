@@ -198,6 +198,22 @@
     .bandeau figcaption b { font-size: 24px; }
   }
   @media (prefers-reduced-motion: reduce) { .js .rev .zi { transform: none; } .v-pile img { transition: none; } }
+
+  /* ---- Héros : grande image de fond ---- */
+  .hero { position: relative; overflow: hidden; background: var(--rose); min-height: min(80vh, 680px); display: flex; align-items: center; padding: 60px 0; }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: 0; background: url("masterpack-hero-comptoir.jpg") right center / cover no-repeat; animation: zoomhero 2.6s cubic-bezier(.2,.7,.2,1) both; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #efd3d0 0%, rgba(239,211,208,.94) 26%, rgba(239,211,208,.55) 44%, rgba(239,211,208,0) 62%); }
+  .hero .wrap { position: relative; z-index: 2; display: block; width: 100%; }
+  .hero .wrap > div { max-width: 520px; }
+  .hero p.intro { color: #5c4a4d; }
+  @keyframes zoomhero { from { transform: scale(1.1); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .apercu .scene { max-width: 640px; margin: 0 auto; }
+  @media (max-width: 880px) {
+    .hero { display: block; min-height: 0; padding: 34px 0 66vw; }
+    .hero::after { background-size: auto 66vw; background-position: 82% 100%; top: auto; height: 66vw; }
+    .hero::before { top: auto; height: 66vw; background: linear-gradient(180deg, #efd3d0 0%, rgba(239,211,208,0) 40%); }
+    .hero .wrap > div { max-width: none; }
+  }
 </style>
 </head>
 <body>
@@ -221,7 +237,11 @@
           <a class="btn vide" data-wa data-profil="" href="#">Demander un devis</a>
         </div>
       </div>
+    </div>
+  </div>
 
+  <section id="apercu" class="apercu">
+    <div class="wrap">
       <div class="scene">
         <div id="cv" role="img" aria-label="Bouteille en 3D avec votre étiquette. Faites-la tourner avec le doigt ou la souris."></div>
         <div class="perso">
@@ -261,7 +281,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <section id="pour-qui">
     <div class="wrap">
@@ -569,7 +589,7 @@
         suivre(el, Math.min(p.__n++, 6));
       });
     }
-    groupe("section .titre, section .sous, .profils article, .etapes li, .ceremonies, .photo, .final h2, .final p, .final .boutons, .v-grand, .v-droite, .split figure, .split .btn, .bandeau");
+    groupe("section .titre, section .sous, .profils article, .etapes li, .ceremonies, .photo, .final h2, .final p, .final .boutons, .apercu .scene, .v-grand, .v-droite, .split figure, .split .btn, .bandeau");
     // Le catalogue arrive après le chargement : on anime ses cartes dès qu'elles apparaissent
     var cat = document.getElementById("cat");
     function cartes() { groupe("#cat .produit"); }
