@@ -118,6 +118,43 @@
   }
   @media (max-width: 420px) { .btn { padding: 12px 22px; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  /* ---- Animations ---- */
+  @keyframes montee { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(29,98,120,.45); } 70% { box-shadow: 0 0 0 14px rgba(29,98,120,0); } 100% { box-shadow: 0 0 0 0 rgba(29,98,120,0); } }
+  @keyframes fond { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 8% 6%; } }
+
+  .hero h1 { animation: montee .9s ease both; }
+  .hero p.intro { animation: montee .9s .15s ease both; }
+  .hero .boutons { animation: montee .9s .3s ease both; }
+  .hero .scene { animation: montee 1s .2s ease both, flotte 6s 1.4s ease-in-out infinite; }
+  .hero .boutons .btn:first-child { animation: pulse 2.6s 1.5s infinite; }
+
+  .btn { transition: transform .25s, box-shadow .25s, background .25s; }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(29,98,120,.25); }
+  .btn:active { transform: translateY(0); }
+  header { transition: box-shadow .3s; }
+  header.ombre { box-shadow: 0 6px 24px rgba(58,43,46,.10); }
+  .nav nav a { position: relative; }
+  .nav nav a::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 100%; height: 2px; background: var(--or); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  .nav nav a:hover::after { transform: scaleX(1); }
+
+  .profils article, .produit, .photo { transition: transform .3s, box-shadow .3s; }
+  .profils article:hover, .produit:hover { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(168,86,106,.16); }
+  .photo:hover { transform: scale(1.02); }
+  .ceremonies span { transition: transform .25s; }
+  .ceremonies span:hover { transform: translateY(-3px) scale(1.05); }
+
+  .js .rev { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; transition-delay: var(--d, 0s); }
+  .js .rev.vu { opacity: 1; transform: none; }
+  /* après l'apparition, le survol reprend la main */
+  .js .rev.vu.fini { transition-delay: 0s; transition-duration: .3s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .rev { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -145,8 +182,8 @@
       <div class="scene">
         <div id="cv" role="img" aria-label="Bouteille en 3D avec votre étiquette. Faites-la tourner avec le doigt ou la souris."></div>
         <div class="perso">
-          <h2>Visualisez votre étiquette</h2>
-          <p class="note">Vous ajoutez votre propre étiquette ou autocollant. Cet aperçu montre le résultat sur nos contenants. Rien n'est envoyé : vos textes et votre logo restent sur votre appareil.</p>
+          <h2>Imaginez-les à votre image</h2>
+          <p class="note">Nos contenants sont livrés neutres, sans impression : c'est vous qui y collez ensuite votre étiquette ou votre autocollant. Cet aperçu donne seulement une idée du rendu. Rien n'est envoyé : vos textes et votre logo restent sur votre appareil.</p>
           <div class="champs">
             <div><label for="tA">Votre nom ou votre marque</label><input type="text" id="tA" value="Maison Awa" maxlength="22" autocomplete="off"></div>
             <div><label for="tB">Deuxième ligne</label><input type="text" id="tB" value="Traiteur à Dakar" maxlength="28" autocomplete="off"></div>
@@ -186,9 +223,9 @@
   <section id="pour-qui">
     <div class="wrap">
       <h2 class="titre">Pour ceux qui reçoivent et ceux qui servent</h2>
-      <p class="sous">Nos contenants sont neutres et élégants : vous y ajoutez votre étiquette, votre logo ou votre autocollant, et ils prennent votre style.</p>
+      <p class="sous">Nos contenants sont neutres et élégants. Nous ne les personnalisons pas : vous y ajoutez votre étiquette, votre logo ou votre autocollant, et ils prennent votre style.</p>
       <div class="profils">
-        <article><h3>Traiteurs</h3><p>Pour vos buffets, vos cocktails et vos plats à emporter, avec des contenants prêts à remplir et à personnaliser.</p><a class="btn petit vide" data-wa data-profil="traiteur" href="#">Demander un devis</a></article>
+        <article><h3>Traiteurs</h3><p>Pour vos buffets, vos cocktails et vos plats à emporter, avec des contenants neutres, prêts à remplir et à étiqueter à votre image.</p><a class="btn petit vide" data-wa data-profil="traiteur" href="#">Demander un devis</a></article>
         <article><h3>Restaurants</h3><p>Des barquettes et des bouteilles pour la vente à emporter et la livraison, à commander à l'unité ou en grande quantité.</p><a class="btn petit vide" data-wa data-profil="restaurant" href="#">Demander un devis</a></article>
         <article><h3>Organisateurs d'événements</h3><p>Mariages, baptêmes, anniversaires, cérémonies : des quantités fiables et une livraison à Dakar avant le jour J.</p><a class="btn petit vide" data-wa data-profil="organisateur d'événements" href="#">Demander un devis</a></article>
         <article><h3>Particuliers</h3><p>Pour votre fête de famille ou votre mariage, commandez un pack ou quelques contenants, sans minimum à comprendre.</p><a class="btn petit vide" data-cmd href="#">Commander</a></article>
@@ -226,7 +263,7 @@
       <div class="galerie">
         <div class="photo">Photo à ajouter : une table de mariage</div>
         <div class="photo">Photo à ajouter : un buffet de traiteur</div>
-        <div class="photo">Photo à ajouter : vos contenants étiquetés</div>
+        <div class="photo">Photo à ajouter : des contenants habillés par un client</div>
       </div>
     </div>
   </section>
@@ -437,6 +474,43 @@
       bt.position.y = reduit ? 0 : Math.sin(t / 1400) * 0.05;
       renderer.render(scene, cam);
     })(0);
+  })();
+</script>
+
+<script>
+  // ---- Animations : apparition au défilement ----
+  (function () {
+    var racine = document.documentElement;
+    var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var head = document.querySelector("header");
+    function ombre() { head.classList.toggle("ombre", window.scrollY > 8); }
+    window.addEventListener("scroll", ombre, { passive: true }); ombre();
+    if (reduit || !("IntersectionObserver" in window)) { return; }
+    racine.classList.add("js");
+    var obs = new IntersectionObserver(function (liste) {
+      liste.forEach(function (e) {
+        if (!e.isIntersecting) { return; }
+        e.target.classList.add("vu");
+        var t = e.target;
+        setTimeout(function () { t.classList.add("fini"); }, 1200);
+        obs.unobserve(t);
+      });
+    }, { threshold: .12 });
+    function suivre(el, i) { if (el.classList.contains("rev")) { return; } el.classList.add("rev"); el.style.setProperty("--d", (i * .1) + "s"); obs.observe(el); }
+    function groupe(sel) {
+      var parents = [];
+      document.querySelectorAll(sel).forEach(function (el) {
+        var p = el.parentNode, k = parents.indexOf(p);
+        if (k < 0) { parents.push(p); k = parents.length - 1; p.__n = 0; }
+        suivre(el, Math.min(p.__n++, 6));
+      });
+    }
+    groupe("section .titre, section .sous, .profils article, .etapes li, .ceremonies, .photo, .final h2, .final p, .final .boutons");
+    // Le catalogue arrive après le chargement : on anime ses cartes dès qu'elles apparaissent
+    var cat = document.getElementById("cat");
+    function cartes() { groupe("#cat .produit"); }
+    new MutationObserver(cartes).observe(cat, { childList: true });
+    cartes();
   })();
 </script>
 </body>
