@@ -201,18 +201,43 @@
 
   /* ---- Héros : grande image de fond ---- */
   .hero { position: relative; overflow: hidden; background: var(--rose); min-height: min(80vh, 680px); display: flex; align-items: center; padding: 60px 0; }
-  .hero::after { content: ""; position: absolute; inset: 0; z-index: 0; background: url("masterpack-hero-comptoir.jpg") right center / cover no-repeat; animation: zoomhero 2.6s cubic-bezier(.2,.7,.2,1) both; }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: -90px; bottom: -90px; z-index: 0; background: url("masterpack-hero-comptoir.jpg") right center / cover no-repeat; transform-origin: 72% 50%; translate: 0 var(--py, 0px); animation: fonduhero 2s ease both, kenburns 26s 1s ease-in-out infinite alternate; will-change: transform; }
   .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #efd3d0 0%, rgba(239,211,208,.94) 26%, rgba(239,211,208,.55) 44%, rgba(239,211,208,0) 62%); }
   .hero .wrap { position: relative; z-index: 2; display: block; width: 100%; }
   .hero .wrap > div { max-width: 520px; }
   .hero p.intro { color: #5c4a4d; }
-  @keyframes zoomhero { from { transform: scale(1.1); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes fonduhero { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes kenburns { from { transform: scale(1.03) translate(0, 0); } to { transform: scale(1.13) translate(-2.2%, -1.2%); } }
   .apercu .scene { max-width: 640px; margin: 0 auto; }
   @media (max-width: 880px) {
     .hero { display: block; min-height: 0; padding: 34px 0 66vw; }
-    .hero::after { background-size: auto 66vw; background-position: 82% 100%; top: auto; height: 66vw; }
+    .hero::after { background-size: auto 66vw; background-position: 82% 100%; top: auto; bottom: 0; height: 66vw; translate: none; }
     .hero::before { top: auto; height: 66vw; background: linear-gradient(180deg, #efd3d0 0%, rgba(239,211,208,0) 40%); }
     .hero .wrap > div { max-width: none; }
+  }
+
+  /* ---- Bandeaux d'image en tête de section ---- */
+  .avec-bande { padding-top: 0; }
+  .avec-bande > .wrap { padding-top: 48px; }
+  .hbande { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 360px; padding: 56px 0; background: var(--veil); }
+  .hbande::after { content: ""; position: absolute; left: 0; right: 0; top: -60px; bottom: -60px; z-index: 0; background: var(--img) right center / cover no-repeat; transform-origin: 75% 50%; translate: 0 var(--py, 0px); }
+  .hbande::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--veil) 0%, var(--veil) 20%, transparent 62%); }
+  .hbande > .wrap { position: relative; z-index: 2; width: 100%; padding-top: 0; }
+  .hbande .wrap > * { max-width: 540px; }
+  .js .hbande::after { opacity: 0; transition: opacity 1.6s ease; }
+  .js .hbande.vu::after { opacity: 1; animation: kenb 30s ease-in-out infinite alternate; }
+  @keyframes kenb { from { transform: scale(1.02); } to { transform: scale(1.09) translate(-1.5%, -.8%); } }
+  .hbande.fete { margin-top: 0; }
+  .final.hbande { text-align: left; padding: 76px 0; min-height: 420px; background: var(--bleu-fonce); }
+  .final.hbande::before { background: linear-gradient(90deg, var(--veil) 0%, rgba(21,75,94,.85) 24%, transparent 58%); }
+  .final.hbande p { margin-left: 0; margin-right: 0; }
+  .final.hbande .boutons { justify-content: flex-start; }
+  @media (max-width: 880px) {
+    .hbande { display: block; min-height: 0; padding: 40px 0 60vw; }
+    .hbande::after { top: auto; bottom: 0; height: 60vw; background-size: auto 60vw; background-position: 82% 100%; translate: none; }
+    .hbande::before { top: auto; height: 60vw; background: linear-gradient(180deg, var(--veil) 0%, transparent 42%); }
+    .hbande .wrap > * { max-width: none; }
+    .final.hbande { padding: 44px 0 60vw; }
   }
 </style>
 </head>
@@ -283,10 +308,9 @@
     </div>
   </section>
 
-  <section id="pour-qui">
+  <section id="pour-qui" class="avec-bande">
+    <div class="hbande" style="--img:url('masterpack-cuisine-traiteurs.jpg'); --veil:#faf3ee"><div class="wrap"><h2 class="titre">Pour ceux qui reçoivent et ceux qui servent</h2><p class="sous">Nos contenants sont neutres et élégants. Nous ne les personnalisons pas : vous y ajoutez votre étiquette, votre logo ou votre autocollant, et ils prennent votre style.</p></div></div>
     <div class="wrap">
-      <h2 class="titre">Pour ceux qui reçoivent et ceux qui servent</h2>
-      <p class="sous">Nos contenants sont neutres et élégants. Nous ne les personnalisons pas : vous y ajoutez votre étiquette, votre logo ou votre autocollant, et ils prennent votre style.</p>
       <div class="profils">
         <article><div class="vignette"><img src="masterpack-buffet-traiteur.jpg" alt="Buffet de traiteur avec barquettes blanches et bouteilles de jus" class="zi" loading="lazy" decoding="async"></div><h3>Traiteurs</h3><p>Pour vos buffets, vos cocktails et vos plats à emporter, avec des contenants neutres, prêts à remplir et à étiqueter à votre image.</p><a class="btn petit vide" data-wa data-profil="traiteur" href="#">Demander un devis</a></article>
         <article><div class="vignette"><img src="masterpack-restaurant-emporter.jpg" alt="Comptoir de restaurant : remise d'un sac de vente à emporter, bouteilles de jus alignées" class="zi" loading="lazy" decoding="async"></div><h3>Restaurants</h3><p>Des barquettes et des bouteilles pour la vente à emporter et la livraison, à commander à l'unité ou en grande quantité.</p><a class="btn petit vide" data-wa data-profil="restaurant" href="#">Demander un devis</a></article>
@@ -296,10 +320,9 @@
     </div>
   </section>
 
-  <section id="catalogue" class="rose cat">
+  <section id="catalogue" class="rose cat avec-bande">
+    <div class="hbande" style="--img:url('masterpack-catalogue-fond-rose.jpg'); --veil:#efd3d0"><div class="wrap"><h2 class="titre">Notre catalogue</h2><p class="sous">Les prix et la disponibilité sont ceux de notre stock, mis à jour en direct.</p></div></div>
     <div class="wrap">
-      <h2 class="titre">Notre catalogue</h2>
-      <p class="sous">Les prix et la disponibilité sont ceux de notre stock, mis à jour en direct.</p>
       <div class="vitrine">
         <figure class="v-grand"><img src="masterpack-packs-fond-blanc.jpg" alt="Packs de contenants neutres : barquettes, bouteilles à bouchon doré, couverts en bois et sacs kraft" class="zi" loading="lazy" decoding="async"></figure>
         <div class="v-droite">
@@ -325,9 +348,9 @@
     </div>
   </section>
 
-  <section id="commande">
+  <section id="commande" class="avec-bande">
+    <div class="hbande" style="--img:url('masterpack-commande-telephone.jpg'); --veil:#faf3ee"><div class="wrap"><h2 class="titre">Commander est simple</h2></div></div>
     <div class="wrap">
-      <h2 class="titre">Commander est simple</h2>
       <ol class="etapes">
         <li><h3>Choisissez vos contenants</h3><p>Des packs prêts à commander, ou des contenants à l'unité avec leur contenance et leurs dimensions.</p></li>
         <li><h3>Réglez une avance</h3><p>Par Wave ou Orange Money. Le reste se paie à la livraison.</p></li>
@@ -340,10 +363,9 @@
     </div>
   </section>
 
-  <section id="galerie" style="padding-top:0">
+  <section id="galerie" class="avec-bande">
+    <div class="hbande" style="--img:url('masterpack-reception-jardin.jpg'); --veil:#faf3ee"><div class="wrap"><h2 class="titre">Pour toutes vos réceptions</h2><p class="sous">Mariages, fêtes de famille, cadeaux d'invités : nos contenants neutres s'habillent aux couleurs de votre événement. Images d'illustration.</p></div></div>
     <div class="wrap">
-      <h2 class="titre">Pour toutes vos réceptions</h2>
-      <p class="sous">Mariages, fêtes de famille, cadeaux d'invités : nos contenants neutres s'habillent aux couleurs de votre événement. Images d'illustration.</p>
       <div class="galerie">
         <figure class="photo"><img src="masterpack-table-mariage.jpg" alt="Table de mariage à Dakar avec contenants neutres, devant une mariée sénégalaise en boubou bordeaux" loading="lazy" decoding="async"><figcaption>Mariages</figcaption></figure>
         <figure class="photo"><img src="masterpack-famille-tabaski.jpg" alt="Famille réunie autour d'un repas de fête avec barquettes et bouteilles de jus" loading="lazy" decoding="async"><figcaption>Korité et Tabaski</figcaption></figure>
@@ -352,7 +374,9 @@
     </div>
   </section>
 
-  <div class="final">
+  <div class="hbande fete" style="--img:url('masterpack-fete-korite-famille.jpg'); --veil:#faf3ee"><div class="wrap"><h2 class="titre">Korité et Tabaski : tout est prêt</h2><p class="sous">Commandez en avance : des quantités fiables et une livraison à Dakar avant la fête.</p><div class="boutons" style="margin-top:22px"><a class="btn" data-wa data-profil="" href="#">Réserver pour la fête</a></div></div></div>
+
+  <div class="final hbande" style="--img:url('masterpack-soiree-evenement-bleu.jpg'); --veil:#154b5e">
     <div class="wrap">
       <h2>Parlons de votre prochain événement.</h2>
       <p>Dites-nous ce que vous servez et en quelle quantité : nous vous répondons avec la bonne sélection et le prix.</p>
@@ -569,6 +593,14 @@
     var head = document.querySelector("header");
     function ombre() { head.classList.toggle("ombre", window.scrollY > 8); }
     window.addEventListener("scroll", ombre, { passive: true }); ombre();
+    var hero = document.querySelector(".hero");
+    if (!reduit && hero) {
+      var att = false;
+      window.addEventListener("scroll", function () {
+        if (att) { return; } att = true;
+        requestAnimationFrame(function () { hero.style.setProperty("--py", (Math.min(window.scrollY, 800) * .1) + "px"); att = false; });
+      }, { passive: true });
+    }
     if (reduit || !("IntersectionObserver" in window)) { return; }
     racine.classList.add("js");
     var obs = new IntersectionObserver(function (liste) {
@@ -608,6 +640,31 @@
     function lancer() { auto = setInterval(function () { aller((cur + 1) % ims.length); }, 5000); }
     bts.forEach(function (b, k) { b.addEventListener("click", function () { clearInterval(auto); aller(k); }); });
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) { lancer(); }
+  })();
+</script>
+
+<script>
+  // ---- Bandeaux : apparition et léger effet de profondeur ----
+  (function () {
+    var bandes = document.querySelectorAll(".hbande");
+    var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduit || !("IntersectionObserver" in window)) { return; }
+    var o = new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("vu"); o.unobserve(e.target); } }); }, { threshold: .15 });
+    bandes.forEach(function (b) { o.observe(b); });
+    var att = false;
+    function maj() {
+      att = false;
+      if (window.innerWidth <= 880) { return; }
+      var vh = window.innerHeight;
+      bandes.forEach(function (b) {
+        var r = b.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) { return; }
+        var d = (r.top + r.height / 2 - vh / 2) * .08;
+        b.style.setProperty("--py", Math.max(-50, Math.min(50, d)) + "px");
+      });
+    }
+    window.addEventListener("scroll", function () { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true });
+    maj();
   })();
 </script>
 </body>
