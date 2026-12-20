@@ -254,7 +254,9 @@
 
   /* ---- Formulaire de commande en ligne ---- */
   #commander { scroll-margin-top: 80px; }
+  .cm [hidden], .cookies[hidden] { display: none !important; }
   .cm-grille { margin-top: 34px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .cm-etapes, .cm-barre, #cmMsgM { display: none; }
   .cm-carte { background: #fff; border: 1px solid #efe1d8; border-radius: 24px; padding: 26px; box-shadow: 0 18px 50px rgba(168,86,106,.10); }
   .cm-carte h3 { font-size: 30px; margin-bottom: 4px; }
   .cm-note { color: var(--gris); font-size: 14px; margin: 0 0 14px; line-height: 1.5; }
@@ -282,23 +284,26 @@
   .cm input[type=text], .cm input[type=tel], .cm input[type=number], .cm select { width: 100%; padding: 12px 13px; font: inherit; font-size: 16px; color: var(--texte); border: 1px solid #e0cdc4; border-radius: 12px; background: #fffdfb; }
   .cm select { appearance: none; -webkit-appearance: none; padding-right: 38px; background: #fffdfb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237a6a6c' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .cm input:focus, .cm select:focus { outline: 2px solid var(--or); outline-offset: 1px; border-color: var(--or); }
-  .cm [aria-invalid="true"] { border-color: #a33a3a; }
+  .cm [aria-invalid="true"] { border-color: #a33a3a; outline: 2px solid #e7b4b4; }
   .cm-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .cm-tel { display: flex; }
   .cm-tel > span { display: flex; align-items: center; padding: 0 12px; border: 1px solid #e0cdc4; border-right: 0; border-radius: 12px 0 0 12px; background: #f6e5e1; color: #6b4a50; font-size: 15px; }
   .cm .cm-tel input { border-radius: 0 12px 12px 0; }
   .cm-aide { font-size: 12.5px; color: var(--gris); margin-top: 4px; }
-  .cm-pay { display: grid; gap: 8px; border: 0; margin: 14px 0 0; padding: 0; }
+  .cm-pay { display: grid; gap: 8px; border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
   .cm-pay label { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid #e0cdc4; border-radius: 14px; background: #fffdfb; cursor: pointer; font-size: 15px; color: var(--texte); margin: 0; }
   .cm-pay input { accent-color: var(--bleu); width: 18px; height: 18px; margin: 0; }
   .cm-pay label:has(input:checked) { border-color: var(--bleu); background: #eef6f9; }
   .cm-info { background: #f6e5e1; border-radius: 14px; padding: 12px 14px; font-size: 14px; color: #5c4a4d; margin-top: 12px; line-height: 1.5; }
-  .cm-puces { display: flex; gap: 8px; margin-top: 8px; }
+  .cm-puces { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .cm-puces button { padding: 6px 14px; border-radius: 999px; border: 1px solid #d8c3b8; background: #fff; font: inherit; font-size: 13px; color: var(--texte); cursor: pointer; }
   .cm-puces button:hover { background: #f6e5e1; }
   .cm-total { margin-top: 18px; border-top: 2px solid var(--or); padding-top: 12px; }
   .cm-total div { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; padding: 3px 0; }
   .cm-total .gros { font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.2; }
+  .cm-ok { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 13px; line-height: 1.45; color: var(--gris); }
+  .cm-ok input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--bleu); }
+  .cm-ok a { color: var(--bleu); }
   .cm-msg { min-height: 1.4em; margin: 12px 0 0; font-size: 14px; color: #a33a3a; }
   .cm-msg.ok { color: var(--gris); }
   .cm .btn.plein { width: 100%; margin-top: 16px; text-align: center; }
@@ -307,8 +312,158 @@
   .cm-succes h3 { font-size: 40px; }
   .cm-succes p { margin: 12px 0 0; color: #5c4a4d; }
   .cm-succes .boutons { justify-content: center; margin-top: 24px; }
-  @media (max-width: 880px) { .cm-grille { grid-template-columns: 1fr; } .cm-resume { position: static; } }
-  @media (max-width: 520px) { .cm-carte { padding: 20px 16px; border-radius: 20px; } .cm-ligne { grid-template-columns: 1fr auto; } .cm-nom { grid-column: 1 / -1; } .cm-2 { grid-template-columns: 1fr; } }
+
+  /* Harmonisation : mêmes titres, mêmes hauteurs, mêmes espacements */
+  .cm-carte { padding: 28px; }
+  .cm-carte h3, .cm h4.cm-sous { font-size: 28px; line-height: 1.1; margin: 0 0 6px; }
+  .cm h4.cm-sous { margin-top: 26px; padding-top: 18px; border-top: 2px solid var(--or); }
+  .cm-bres + .cm-b2 .cm-sous { margin-top: 20px; }
+  .cm-note { margin: 0 0 6px; }
+  .cm-groupe { font-family: Jost, Arial, sans-serif; font-weight: 500; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--rose-fonce); margin: 22px 0 0; padding: 0; border: 0; }
+  .cm-groupe:first-of-type { margin-top: 14px; }
+  .cm-ligne { grid-template-columns: 1fr 104px auto; min-height: 82px; padding: 12px 0; }
+  .cm-ligne h4 { font-size: 21px; }
+  .cm-legende { padding: 0; }
+  .cm-prix { text-align: right; }
+  .cm-lignes li { padding: 8px 0; }
+  .cm-champ { margin-top: 14px; }
+  .cm-2 { gap: 14px; }
+  .cm input[type=text], .cm input[type=tel], .cm input[type=number], .cm select { height: 48px; padding-top: 0; padding-bottom: 0; transition: border-color .2s, box-shadow .2s; }
+  .cm-tel > span { height: 48px; }
+  .cm-pay { grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .cm-pay label { flex-direction: column; justify-content: center; text-align: center; gap: 6px; padding: 12px 6px; min-height: 68px; font-size: 14.5px; line-height: 1.25; transition: border-color .2s, background .2s; }
+  .cm-pay label:hover { border-color: var(--bleu); }
+  .cm-info { margin-top: 14px; }
+  .cm-puces { margin-top: 10px; }
+  .cm-total { margin-top: 22px; padding-top: 14px; }
+  .cm-total .gros { color: var(--bleu-fonce); }
+  .cm .btn.plein { height: 54px; margin-top: 18px; font-size: 17px; box-shadow: 0 10px 24px rgba(29,98,120,.22); }
+  .cm .btn.plein[disabled] { box-shadow: none; }
+
+  /* Mobile : le formulaire se fait en 3 écrans courts, avec une barre fixe en bas */
+  @media (max-width: 880px) {
+    #commander { padding: 24px 0 22px; }
+    #commander .titre { font-size: 32px; }
+    #commander > .wrap > .sous { display: none; }
+    .cm-grille { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    .cm-etapes { display: flex; gap: 6px; scroll-margin-top: 84px; }
+    .cm-etapes span { flex: 1; height: 5px; border-radius: 3px; background: #e0c2bd; }
+    .cm-etapes span.on { background: var(--bleu); }
+    .cm-carte { padding: 16px; border-radius: 20px; }
+    .cm-carte h3 { font-size: 26px; }
+    .cm-resume { position: static; }
+    .cm-bres, #cmEnvoyer, #cmMsg { display: none; }
+    .cm-resume h4.cm-sous { margin-top: 0; font-size: 26px; }
+    #cmForm[data-etape="1"] .cm-resume { display: none; }
+    #cmForm:not([data-etape="1"]) .cm-e1 { display: none; }
+    #cmForm[data-etape="2"] .cm-b3 { display: none; }
+    #cmForm[data-etape="3"] .cm-b2 { display: none; }
+    .cm-ligne { grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; }
+    .cm-nom { grid-column: 1 / -1; }
+    .cm-ligne h4 { font-size: 21px; }
+    .cm-qte button { width: 38px; height: 38px; }
+    .cm-champ { margin-top: 10px; }
+    .cm input[type=text], .cm input[type=tel], .cm input[type=number], .cm select { padding: 11px 12px; }
+    .cm-2a { grid-template-columns: 1fr; gap: 0; }
+    .cm-pay { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .cm-pay label { flex-direction: column; justify-content: center; text-align: center; gap: 5px; padding: 9px 4px; font-size: 13.5px; line-height: 1.25; }
+    .cm-info { font-size: 12.5px; padding: 9px 12px; margin-top: 10px; line-height: 1.4; }
+    .cm-legende { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cm-total .av { display: none; }
+    .cm-puces { margin-top: 6px; }
+    .cm-aide { display: none; }
+    .cm-total { margin-top: 12px; padding-top: 8px; }
+    .cm-total .gros, .cm-total .cm-aide, .cm-aide { display: none !important; }
+    .cm-total div { font-size: 14px; }
+    .cm-ok { margin-top: 10px; }
+    .cm-barre { display: block; position: sticky; bottom: var(--bandeau-h, 0px); z-index: 5; background: #fff; border: 1px solid #efe1d8; border-radius: 18px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(58,43,46,.14); }
+    #cmMsgM { display: block; margin: 0 0 6px; min-height: 0; }
+    #cmMsgM:empty { display: none; }
+    .cm-barre-t { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--gris); }
+    .cm-barre-t b { font-family: "Cormorant Garamond", Georgia, serif; font-size: 25px; color: var(--texte); }
+    .cm-barre-b { display: flex; gap: 10px; margin-top: 6px; }
+    .cm-barre .btn { padding: 12px 14px; font-size: 15px; text-align: center; white-space: nowrap; }
+    .cm-barre-t b { font-size: 22px; }
+    .cm-barre { padding-top: 8px; }
+    .cm-barre #cmSuite { flex: 1; }
+  }
+  @media (max-width: 520px) { .cm-succes h3 { font-size: 32px; } }
+
+  /* ---- Espacements mobiles : pas de bouton ni de texte collé ou superposé à une image ---- */
+  img { max-width: 100%; }
+  .boutons .btn { text-align: center; }
+  .liens-legaux a { color: var(--gris); text-decoration: underline; text-underline-offset: 3px; }
+  .liens-legaux a:hover { color: var(--bleu); }
+  body { padding-bottom: var(--bandeau-h, 0px); }
+  /* Le héros remplit tout l'écran d'accueil : la bouteille 3D n'apparaît qu'en défilant */
+  .hero { min-height: calc(100vh - 70px); min-height: calc(100svh - 70px); }
+  @media (max-width: 880px) {
+    /* Héros mobile : texte en haut, l'image remplit le reste de l'écran, la bouteille 3D est masquée */
+    .hero { display: flex; flex-direction: column; align-items: stretch; min-height: calc(100vh - 70px); min-height: calc(100svh - 70px); padding: 28px 0 0; }
+    .hero::before { display: none; }
+    .hero::after { position: static; flex: 1 1 auto; width: 100%; height: auto; min-height: 46vw; margin-top: 26px; background-size: cover; background-position: 70% center; translate: none; transform: none; animation: fonduhero 1.2s ease both; will-change: auto; }
+    .hero h1 { font-size: clamp(32px, 9.5vw, 42px); }
+    .hero p.intro { font-size: 17px; margin: 14px 0 20px; }
+    #apercu { display: none; }
+    .hbande { padding-bottom: calc(60vw + 36px); }
+    .final.hbande { padding-bottom: calc(60vw + 36px); }
+    .hbande .wrap > * + * { margin-top: 12px; }
+    .hbande .boutons { margin-top: 22px !important; }
+    .boutons { gap: 12px; }
+    .boutons .btn { white-space: normal; }
+    .photo, .photo:first-child { min-height: 0 !important; background: none; overflow: visible; border-radius: 0; display: block; }
+    .photo img { position: static; height: auto; aspect-ratio: 4 / 3; border-radius: 20px; }
+    .photo:hover img { transform: none; }
+    .photo figcaption { position: static; padding: 10px 4px 0; color: var(--texte); background: none; font-size: 24px; }
+    .galerie { gap: 26px; margin-top: 26px; }
+    .bandeau { aspect-ratio: auto; overflow: visible; background: none; margin-top: 30px; }
+    .bandeau img, .js .rev .bandeau img.zi, .js .rev.vu .bandeau img.zi { height: auto; aspect-ratio: 4 / 3; border-radius: 20px; }
+    .js .bandeau.rev img.zi, .js .bandeau.rev.vu img.zi { transform: none !important; }
+    .bandeau figcaption { position: static; padding: 12px 4px 0; color: var(--texte); background: none; }
+    .bandeau figcaption span { color: var(--gris); opacity: 1; }
+    .ceremonies { margin-top: 22px; }
+    .split figure, .v-grand { margin-bottom: 4px; }
+  }
+
+  /* ---- Bandeau d'information, confidentialité, mentions légales ---- */
+  .cookies { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 640px; margin: 0 auto; z-index: 40; display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #ecdcd2; border-radius: 18px; padding: 14px 16px; box-shadow: 0 14px 44px rgba(58,43,46,.22); font-size: 14px; line-height: 1.45; }
+  .cookies p { margin: 0; flex: 1; color: var(--texte); }
+  .cookies a { color: var(--bleu); }
+  .cookies .btn { flex: none; white-space: nowrap; }
+  @media (max-width: 520px) { .cookies { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px; gap: 10px; font-size: 13px; } .cookies .btn { padding: 9px 14px; font-size: 14px; } }
+  dialog#legal { width: min(720px, calc(100% - 24px)); max-height: 88vh; padding: 0; border: 0; border-radius: 24px; background: var(--ivoire); color: var(--texte); box-shadow: 0 30px 90px rgba(58,43,46,.35); overflow: hidden; }
+  dialog#legal[open] { display: flex; flex-direction: column; }
+  dialog#legal::backdrop { background: rgba(58,43,46,.55); }
+  .legal-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 10px; }
+  .legal-tete h2 { font-size: 32px; }
+  .legal-tete button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #d8c3b8; background: #fff; font-size: 18px; cursor: pointer; color: var(--texte); }
+  .legal-onglets { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 12px; border-bottom: 1px solid #ecdcd2; }
+  .legal-onglets button { padding: 8px 16px; border-radius: 999px; border: 1px solid #d8c3b8; background: #fff; font: inherit; font-size: 14px; color: var(--texte); cursor: pointer; }
+  .legal-onglets button[aria-pressed="true"] { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+  .legal-corps { overflow-y: auto; padding: 8px 22px 24px; font-size: 15px; line-height: 1.6; }
+  .legal-corps h3 { font-size: 24px; margin: 22px 0 6px; }
+  .legal-corps p, .legal-corps ul { margin: 0 0 10px; color: #5c4a4d; }
+  .legal-corps ul { padding-left: 20px; }
+  .legal-corps mark { background: #fff0c2; padding: 0 4px; border-radius: 4px; }
+  .legal-maj { font-size: 13px; color: var(--gris); }
+
+  /* ---- Pied de page ---- */
+  footer.pied { background: #fff; border-top: 1px solid #ecdcd2; text-align: left; padding: 48px 0 0; font-size: 15px; line-height: 1.5; color: var(--texte); }
+  .pied-grille { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 36px; }
+  .pied-marque img { height: 50px; width: auto; display: block; margin-bottom: 14px; }
+  .pied-marque p { margin: 0; max-width: 24em; color: var(--gris); font-size: 14.5px; }
+  .pied nav h4 { font-size: 22px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--or); display: inline-block; }
+  .pied nav a { display: block; padding: 6px 0; color: var(--gris); text-decoration: none; transition: color .2s; }
+  .pied nav a:hover { color: var(--bleu); }
+  .pied-bas { position: relative; margin-top: 36px; padding-top: 18px; padding-bottom: 22px; font-size: 13px; color: var(--gris); text-align: center; }
+  .pied-bas::before { content: ""; position: absolute; top: 0; left: 22px; right: 22px; border-top: 1px solid #ecdcd2; }
+  .pied-bas b { color: #16a34a; font-weight: 500; }
+  @media (max-width: 880px) {
+    footer.pied { padding-top: 36px; }
+    .pied-grille { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+    .pied-marque, .pied nav:last-child { grid-column: 1 / -1; }
+    .pied-bas { margin-top: 28px; }
+  }
 </style>
 </head>
 <body>
@@ -437,36 +592,46 @@
     <div class="wrap">
       <h2 class="titre">Commandez en ligne</h2>
       <p class="sous">Choisissez vos contenants, laissez vos coordonnées et réglez une avance par Wave ou Orange Money, ou payez à la livraison. Nous vous appelons pour confirmer. Livraison à Dakar.</p>
-      <div id="cmForm" class="cm-grille">
-        <div class="cm-carte">
-          <h3>1. Vos contenants</h3>
-          <p class="cm-note">Utilisez + et − pour choisir les quantités. 30 articles au maximum en ligne : au-delà, écrivez-nous sur WhatsApp.</p>
+      <div id="cmForm" class="cm-grille" data-etape="1">
+        <div class="cm-etapes" id="cmEtapes" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+        <div class="cm-carte cm-e1">
+          <h3>Vos contenants</h3>
+          <p class="cm-note">Choisissez vos quantités. 30 articles maximum en ligne : au-delà, écrivez-nous sur WhatsApp.</p>
           <div id="cmListe"><p class="etat">Chargement du catalogue...</p></div>
         </div>
         <div class="cm-carte cm-resume">
-          <h3>2. Votre commande</h3>
-          <div id="cmResume"><p class="cm-vide">Votre panier est vide.</p></div>
-          <h4 class="cm-sous">Vos informations</h4>
-          <div class="cm-champ"><label for="cmNom">Nom et prénom</label><input type="text" id="cmNom" autocomplete="name"></div>
-          <div class="cm-champ"><label for="cmTel">Téléphone</label><div class="cm-tel"><span>+221</span><input type="tel" id="cmTel" inputmode="numeric" autocomplete="tel-national" placeholder="77 123 45 67"></div></div>
-          <div class="cm-2">
-            <div class="cm-champ"><label for="cmQuartier">Quartier</label><select id="cmQuartier"></select></div>
-            <div class="cm-champ"><label for="cmAdresse">Adresse précise</label><input type="text" id="cmAdresse" autocomplete="street-address" placeholder="Rue, repère, immeuble"></div>
-          </div>
-          <h4 class="cm-sous">Paiement</h4>
-          <fieldset class="cm-pay" id="cmPay"><legend class="cm-legende">Mode de paiement</legend></fieldset>
-          <div class="cm-info" id="cmInfo"></div>
-          <div id="cmBlocAvance">
-            <div class="cm-2">
-              <div class="cm-champ"><label for="cmAvance">Montant envoyé (FCFA)</label><input type="number" id="cmAvance" min="0" inputmode="numeric"></div>
-              <div class="cm-champ"><label for="cmRef">Référence de la transaction</label><input type="text" id="cmRef" autocomplete="off"></div>
+          <div class="cm-bres"><h3>Votre commande</h3><div id="cmResume"><p class="cm-vide">Votre panier est vide.</p></div></div>
+          <div class="cm-b2">
+            <h4 class="cm-sous">Vos informations</h4>
+            <div class="cm-champ"><label for="cmNom">Nom et prénom</label><input type="text" id="cmNom" autocomplete="name"></div>
+            <div class="cm-champ"><label for="cmTel">Téléphone</label><div class="cm-tel"><span>+221</span><input type="tel" id="cmTel" inputmode="numeric" autocomplete="tel-national" placeholder="77 123 45 67"></div></div>
+            <div class="cm-2 cm-2a">
+              <div class="cm-champ"><label for="cmQuartier">Quartier</label><select id="cmQuartier"></select></div>
+              <div class="cm-champ"><label for="cmAdresse">Adresse précise</label><input type="text" id="cmAdresse" autocomplete="street-address" placeholder="Rue, repère, immeuble"></div>
             </div>
-            <div class="cm-puces"><button type="button" id="cmMoitie">Avance de 50 %</button><button type="button" id="cmToutPayer">Payer le total</button></div>
-            <div class="cm-aide">La référence figure dans le SMS de confirmation de votre paiement.</div>
           </div>
-          <div class="cm-total" id="cmTotal"></div>
-          <button type="button" class="btn plein" id="cmEnvoyer" disabled>Envoyer ma commande</button>
+          <div class="cm-b3">
+            <h4 class="cm-sous">Paiement</h4>
+            <fieldset class="cm-pay" id="cmPay"><legend class="cm-legende">Mode de paiement</legend></fieldset>
+            <div class="cm-info" id="cmInfo"></div>
+            <div id="cmBlocAvance">
+              <div class="cm-2">
+                <div class="cm-champ"><label for="cmAvance">Montant (FCFA)</label><input type="number" id="cmAvance" min="0" inputmode="numeric"></div>
+                <div class="cm-champ"><label for="cmRef">Référence SMS</label><input type="text" id="cmRef" autocomplete="off"></div>
+              </div>
+              <div class="cm-puces"><button type="button" id="cmMoitie">Avance de 50 %</button><button type="button" id="cmToutPayer">Payer le total</button></div>
+              <div class="cm-aide">La référence figure dans le SMS de confirmation de votre paiement.</div>
+            </div>
+            <div class="cm-total" id="cmTotal"></div>
+            <label class="cm-ok"><input type="checkbox" id="cmOk"><span>J'accepte que mes données servent à traiter ma commande (<a href="#" data-legal="confidentialite">confidentialité</a>).</span></label>
+            <button type="button" class="btn plein" id="cmEnvoyer" disabled>Envoyer ma commande</button>
+          </div>
           <p class="cm-msg" id="cmMsg" role="alert"></p>
+        </div>
+        <div class="cm-barre">
+          <p class="cm-msg" id="cmMsgM" role="alert"></p>
+          <div class="cm-barre-t"><span id="cmBarreN">Panier vide</span><b id="cmBarreTotal">0 FCFA</b></div>
+          <div class="cm-barre-b"><button type="button" class="btn vide" id="cmRetour" hidden>Retour</button><button type="button" class="btn" id="cmSuite" disabled>Continuer</button></div>
         </div>
       </div>
       <div id="cmSucces" class="cm-carte cm-succes" hidden tabindex="-1"></div>
@@ -496,9 +661,24 @@
   </div>
 </main>
 
-<footer><a class="lien-pied" data-cmd href="#">Je suis client</a><br>© 2026 Masters Pack - Powered by <b>Greentic</b></footer>
+<footer class="pied">
+  <div class="wrap pied-grille">
+    <div class="pied-marque">
+      <img id="logoPied" alt="Masters Pack, packaging et emballage">
+      <p>Contenants élégants pour traiteurs, restaurants, événements et particuliers. Livraison à Dakar.</p>
+    </div>
+    <nav aria-label="Le site"><h4>Le site</h4><a href="#pour-qui">Pour qui</a><a href="#catalogue">Catalogue</a><a href="#commander">Commander en ligne</a></nav>
+    <nav aria-label="Clients"><h4>Clients</h4><a data-cmd href="#">Je suis client</a><a data-wa data-profil="" href="#">Écrire sur WhatsApp</a></nav>
+    <nav aria-label="Informations"><h4>Informations</h4><a href="#" data-legal="confidentialite">Confidentialité</a><a href="#" data-legal="cookies">Cookies</a><a href="#" data-legal="mentions">Mentions légales</a></nav>
+  </div>
+  <div class="wrap pied-bas">© 2026 Masters Pack · Powered by <b>Greentic</b></div>
+</footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// La bouteille 3D n'est chargée que sur grand écran (jamais sur mobile)
+if (!window.matchMedia("(max-width: 880px)").matches) { document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }
+</script>
 <script>
   // ---- À MODIFIER ----
   var LIEN_COMMANDE = "https://masterspack.vercel.app/?client";   // ton application de commande
@@ -781,6 +961,57 @@
     maj();
   })();
 </script>
+<div id="cookies" class="cookies" role="region" aria-label="Cookies et confidentialité" hidden>
+  <p>Ce site n'utilise aucun cookie publicitaire ni outil de suivi. <a href="#" data-legal="cookies">En savoir plus</a></p>
+  <button type="button" class="btn petit" id="cookiesOk">J'ai compris</button>
+</div>
+
+<dialog id="legal" aria-labelledby="legalTitre">
+  <div class="legal-tete"><h2 id="legalTitre">Informations légales</h2><button type="button" id="legalFermer" aria-label="Fermer">✕</button></div>
+  <div class="legal-onglets" role="group" aria-label="Rubriques">
+    <button type="button" data-legal="confidentialite">Confidentialité</button>
+    <button type="button" data-legal="cookies">Cookies</button>
+    <button type="button" data-legal="mentions">Mentions légales</button>
+  </div>
+  <div class="legal-corps" id="legalCorps">
+    <div data-l="confidentialite">
+      <h3>Qui est responsable de vos données ?</h3>
+      <p>Masters Pack, <mark>[raison sociale, forme juridique, NINEA/RCCM]</mark>, Dakar, Sénégal. Contact : <a data-wa data-profil="" href="#">WhatsApp</a> ou <mark>[adresse e-mail]</mark>.</p>
+      <h3>Quelles données recueillons-nous ?</h3>
+      <p>Uniquement ce que vous saisissez dans le formulaire de commande :</p>
+      <ul><li>votre nom, votre numéro de téléphone, votre quartier et votre adresse de livraison ;</li><li>le contenu de votre commande ;</li><li>le mode de paiement choisi, le montant de l'avance et la référence de la transaction.</li></ul>
+      <p>Nous ne recueillons ni numéro de carte, ni code secret : les paiements Wave et Orange Money se font dans leurs propres applications.</p>
+      <h3>Pourquoi ?</h3>
+      <p>Pour enregistrer et traiter votre commande, vérifier votre paiement, vous appeler pour confirmer, vous livrer et établir le bon de livraison. Nous nous appuyons sur la bonne exécution de votre commande et sur votre accord (case à cocher du formulaire). Nous n'utilisons pas vos données pour de la publicité et nous ne les vendons pas.</p>
+      <h3>Qui y a accès ?</h3>
+      <p>L'équipe de Masters Pack (vente et suivi des commandes), le livreur chargé de votre commande, et nos prestataires techniques d'hébergement et de base de données (Supabase), dont les serveurs peuvent se trouver hors du Sénégal.</p>
+      <h3>Combien de temps ?</h3>
+      <p>Le temps nécessaire au traitement et au suivi de votre commande, puis la durée que la loi impose de conserver (comptabilité, par exemple).</p>
+      <h3>Vos droits</h3>
+      <p>Conformément à la loi n° 2008-12 du 25 janvier 2008 sur la protection des données à caractère personnel, vous pouvez demander à accéder à vos données, les faire corriger, vous opposer à leur utilisation ou en demander la suppression. Écrivez-nous par WhatsApp ou par e-mail. Vous pouvez aussi saisir la Commission de Protection des Données Personnelles (CDP) du Sénégal.</p>
+      <h3>Sécurité</h3>
+      <p>Les échanges entre votre appareil et notre base de commandes sont chiffrés (HTTPS) et l'accès aux commandes est réservé à l'équipe, avec un code personnel.</p>
+    </div>
+    <div data-l="cookies" hidden>
+      <h3>Cookies</h3>
+      <p>Ce site ne dépose aucun cookie publicitaire et n'utilise aucun outil de mesure d'audience ou de suivi. Il enregistre seulement, dans la mémoire de votre navigateur, le fait que vous avez fermé le bandeau d'information, pour ne pas vous le montrer à chaque visite.</p>
+      <h3>Services chargés depuis d'autres sites</h3>
+      <p>Pour s'afficher, le site charge des polices de caractères (Google Fonts) et, sur ordinateur, une bibliothèque d'affichage 3D (cdnjs, Cloudflare). Comme pour tout site web, ces services reçoivent votre adresse IP lorsque votre navigateur les contacte.</p>
+      <p>Si nous ajoutons un jour un outil de mesure d'audience ou un cookie non indispensable, nous vous demanderons votre accord avant de l'activer.</p>
+    </div>
+    <div data-l="mentions" hidden>
+      <h3>Éditeur du site</h3>
+      <p>Masters Pack, <mark>[raison sociale, forme juridique, capital]</mark>, <mark>[NINEA / RCCM]</mark>, <mark>[adresse], Dakar, Sénégal</mark>.<br>Contact : <a data-wa data-profil="" href="#">WhatsApp</a>, <mark>[e-mail]</mark>.<br>Directeur de la publication : <mark>[nom]</mark>.</p>
+      <h3>Hébergement</h3>
+      <p><mark>[nom et adresse de l'hébergeur du site]</mark>. Base de données des commandes : Supabase.</p>
+      <h3>Conception</h3>
+      <p>Site et application conçus par Greentic.</p>
+      <h3>Propriété intellectuelle</h3>
+      <p>Les textes, photographies et logos de ce site appartiennent à Masters Pack ou sont utilisés avec autorisation. Toute reproduction sans accord écrit est interdite.</p>
+    </div>
+  </div>
+</dialog>
+
 <script>
   // ---- Formulaire de commande : envoie la commande à l'application (même base que l'appli) ----
   (function () {
@@ -831,7 +1062,7 @@
       el.value = [n.slice(0, 2), n.slice(2, 5), n.slice(5, 7), n.slice(7, 9)].filter(Boolean).join(" ");
     }
 
-    var packs = [], qte = {}, envoi = false, pret = false;
+    var packs = [], qte = {}, envoi = false, pret = false, etape = 1;
 
     function articles() { var n = 0; for (var k in qte) { n += qte[k]; } return n; }
     function choisis() { return packs.filter(function (p) { return qte[p.id] > 0; }); }
@@ -869,19 +1100,50 @@
       var num = m === "WAVE" ? NUM_WAVE : NUM_OM, nom = m === "WAVE" ? "Wave" : "Orange Money";
       $("cmInfo").innerHTML = m === "LIVRAISON"
         ? "Vous paierez le montant total au livreur à la réception de votre commande."
-        : "Envoyez votre avance par <b>" + nom + "</b> au <b>" + e(num) + "</b>, puis indiquez ci-dessous le montant envoyé et la référence de la transaction. Le reste se paie à la livraison.";
+        : "Envoyez l'avance par <b>" + nom + "</b> au <b>" + e(num) + "</b>, puis notez le montant et la référence du SMS. Le reste se paie à la livraison.";
       $("cmTotal").innerHTML = '<div class="gros"><span>Total</span><span>' + fp(tot) + "</span></div>" +
-        (m !== "LIVRAISON" ? "<div><span>Avance envoyée</span><span>" + fp(avance) + "</span></div>" : "") +
+        (m !== "LIVRAISON" ? "<div class=\"av\"><span>Avance envoyée</span><span>" + fp(avance) + "</span></div>" : "") +
         "<div><span>Reste à payer à la livraison</span><span>" + fp(Math.max(tot - avance, 0)) + "</span></div>" +
         '<div class="cm-aide" style="display:block">Les frais de livraison éventuels vous sont précisés par téléphone.</div>';
       $("cmEnvoyer").disabled = !pret || envoi || !ls.length;
+      $("cmBarreN").textContent = n ? n + (n > 1 ? " articles" : " article") : "Panier vide";
+      $("cmBarreTotal").textContent = fp(tot);
+      $("cmRetour").hidden = etape === 1;
+      $("cmSuite").textContent = envoi ? "Envoi en cours…" : (etape === 3 ? "Envoyer ma commande" : "Continuer");
+      $("cmSuite").disabled = !pret || envoi || (etape === 1 && !n);
+      var pts = $("cmEtapes").children;
+      for (var i = 0; i < pts.length; i++) { pts[i].className = i < etape ? "on" : ""; }
     }
 
-    function ko(msg, champ) {
-      var m = $("cmMsg"); m.className = "cm-msg"; m.textContent = msg;
-      ["cmNom", "cmTel", "cmAdresse", "cmAvance", "cmRef"].forEach(function (i) { $(i).removeAttribute("aria-invalid"); });
-      if (champ) { $(champ).setAttribute("aria-invalid", "true"); $(champ).focus(); }
+    function mobile() { return !!(window.matchMedia && window.matchMedia("(max-width: 880px)").matches); }
+    function aller(n, sansDefiler) {
+      etape = n; $("cmForm").setAttribute("data-etape", n); maj();
+      if (mobile() && !sansDefiler) { $("cmEtapes").scrollIntoView({ block: "start" }); }
     }
+    function ko(msg, champ) {
+      ["cmMsg", "cmMsgM"].forEach(function (i) { $(i).className = "cm-msg"; $(i).textContent = msg; });
+      ["cmNom", "cmTel", "cmAdresse", "cmAvance", "cmRef", "cmOk"].forEach(function (i) { $(i).removeAttribute("aria-invalid"); });
+      if (champ) {
+        if (mobile()) { aller(["cmNom", "cmTel", "cmAdresse"].indexOf(champ) >= 0 ? 2 : 3); }
+        $(champ).setAttribute("aria-invalid", "true"); $(champ).focus();
+      }
+    }
+    function verifier2() {
+      if (!$("cmNom").value.trim()) { ko("Écrivez votre nom.", "cmNom"); return false; }
+      var t = normaliserTel($("cmTel").value);
+      if (t.erreur) { ko(t.erreur, "cmTel"); return false; }
+      if (!$("cmAdresse").value.trim()) { ko("Écrivez votre adresse de livraison.", "cmAdresse"); return false; }
+      return true;
+    }
+    function suite() {
+      if (etape === 1) {
+        if (!articles()) { ko("Choisissez au moins un contenant ou un pack."); return; }
+        ko(""); aller(2);
+      } else if (etape === 2) {
+        if (verifier2()) { ko(""); aller(3); }
+      } else { envoyer(); }
+    }
+    function retour() { ko(""); aller(Math.max(etape - 1, 1)); }
 
     function changer(id, d) {
       var p = packs.filter(function (x) { return String(x.id) === String(id); })[0];
@@ -899,16 +1161,15 @@
       var ls = choisis(), m = mode(), tot = total();
       var client = $("cmNom").value.trim(), adresse = $("cmAdresse").value.trim(), ref = $("cmRef").value.trim();
       if (!ls.length) { ko("Choisissez au moins un contenant ou un pack."); return; }
-      if (!client) { ko("Écrivez votre nom.", "cmNom"); return; }
+      if (!verifier2()) { return; }
       var tel = normaliserTel($("cmTel").value);
-      if (tel.erreur) { ko(tel.erreur, "cmTel"); return; }
-      if (!adresse) { ko("Écrivez votre adresse de livraison.", "cmAdresse"); return; }
       var avance = 0;
       if (m !== "LIVRAISON") {
         avance = Math.round(Number($("cmAvance").value) || 0);
         if (avance <= 0 || avance > tot) { ko("Le montant envoyé doit être entre 1 et " + fp(tot) + ".", "cmAvance"); return; }
         if (!ref) { ko("Écrivez la référence de la transaction (dans le SMS de confirmation).", "cmRef"); return; }
       }
+      if (!$("cmOk").checked) { ko("Cochez la case pour accepter l'utilisation de vos données pour cette commande.", "cmOk"); return; }
       var data = {
         items: ls.map(function (p) { return { packId: p.id, quantite: qte[p.id] }; }),
         client: client, tel: tel.ok, quartier: $("cmQuartier").value, adresse: adresse,
@@ -939,7 +1200,7 @@
         document.querySelectorAll("#cmSucces [data-wa]").forEach(function (a) { a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Bonjour Masters Pack, à propos de ma commande n° " + numero + "."); });
         $("cmAutre").addEventListener("click", repartir);
         s.scrollIntoView({ behavior: "smooth", block: "center" }); s.focus({ preventScroll: true });
-        qte = {};
+        qte = {}; $("cmOk").checked = false; etape = 1; $("cmForm").setAttribute("data-etape", "1");
         ["cmNom", "cmTel", "cmAdresse", "cmAvance", "cmRef"].forEach(function (i) { $(i).value = ""; });
         ko(""); maj();
       }).catch(function (x) {
@@ -955,9 +1216,9 @@
 
     function paiements() {
       var o = [];
-      if (NUM_WAVE) { o.push(["WAVE", "Wave (avance)"]); }
-      if (NUM_OM) { o.push(["OM", "Orange Money (avance)"]); }
-      o.push(["LIVRAISON", "Payer à la livraison"]);
+      if (NUM_WAVE) { o.push(["WAVE", "Wave"]); }
+      if (NUM_OM) { o.push(["OM", "Orange Money"]); }
+      o.push(["LIVRAISON", "À la livraison"]);
       $("cmPay").innerHTML += o.map(function (x, i) {
         return '<label><input type="radio" name="cmPay" value="' + x[0] + '"' + (i === 0 ? " checked" : "") + "> " + x[1] + "</label>";
       }).join("");
@@ -989,7 +1250,41 @@
     $("cmMoitie").addEventListener("click", function () { $("cmAvance").value = Math.round(total() / 2); maj(); });
     $("cmToutPayer").addEventListener("click", function () { $("cmAvance").value = total(); maj(); });
     $("cmEnvoyer").addEventListener("click", envoyer);
+    $("cmSuite").addEventListener("click", suite);
+    $("cmRetour").addEventListener("click", retour);
     maj();
+  })();
+</script>
+<script>
+  // ---- Bandeau d'information et fenêtre « Informations légales » ----
+  (function () {
+    var $ = function (i) { return document.getElementById(i); };
+    var ban = $("cookies"), dlg = $("legal"), racine = document.documentElement;
+    var TITRES = { confidentialite: "Confidentialité", cookies: "Cookies", mentions: "Mentions légales" };
+    if (typeof WHATSAPP !== "undefined") {
+      document.querySelectorAll("#legal [data-wa]").forEach(function (a) { a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Bonjour Masters Pack, j'ai une question sur mes données personnelles."); });
+    }
+    var lh = document.querySelector("header .nav img"), lp = $("logoPied");
+    if (lh && lp) { lp.src = lh.src; }
+    function hauteur() { racine.style.setProperty("--bandeau-h", ban.hidden ? "0px" : ban.offsetHeight + "px"); }
+    var vu = false; try { vu = localStorage.getItem("mp-info") === "1"; } catch (x) {}
+    if (!vu) { ban.hidden = false; hauteur(); window.addEventListener("resize", hauteur); }
+    $("cookiesOk").addEventListener("click", function () { try { localStorage.setItem("mp-info", "1"); } catch (x) {} ban.hidden = true; hauteur(); });
+
+    function ouvrir(nom) {
+      if (!TITRES[nom]) { nom = "confidentialite"; }
+      $("legalTitre").textContent = TITRES[nom];
+      dlg.querySelectorAll("[data-l]").forEach(function (s) { s.hidden = s.getAttribute("data-l") !== nom; });
+      dlg.querySelectorAll(".legal-onglets button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-legal") === nom ? "true" : "false"); });
+      $("legalCorps").scrollTop = 0;
+      if (!dlg.open) { if (dlg.showModal) { dlg.showModal(); } else { dlg.setAttribute("open", ""); } }
+    }
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest("[data-legal]");
+      if (a) { ev.preventDefault(); ouvrir(a.getAttribute("data-legal")); }
+    });
+    $("legalFermer").addEventListener("click", function () { dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+    dlg.addEventListener("click", function (ev) { if (ev.target === dlg) { dlg.close(); } });
   })();
 </script>
 </body>
