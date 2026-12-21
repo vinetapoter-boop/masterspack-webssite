@@ -447,7 +447,7 @@
   function erreurFr(t) {
     t = String(t || "");
     if (t.indexOf("STOCK_INSUFFISANT:") === 0) { return "Stock insuffisant pour " + t.slice(18) + ". Réduisez la quantité dans votre panier."; }
-    var c = { PANIER_VIDE: "Votre panier est vide.", TEL_INVALIDE: "Numéro de téléphone invalide.", ADRESSE_MANQUANTE: "L'adresse est manquante.", NOM_MANQUANT: "Le nom est manquant.", AVANCE_INVALIDE: "Le montant envoyé est invalide.", REF_MANQUANTE: "Écrivez la référence de la transaction.", PACK_INCONNU: "Un des produits n'est plus disponible. Actualisez la page.", QUANTITE_INVALIDE: "Quantité invalide." };
+    var c = { PANIER_VIDE: "Votre panier est vide.", TEL_INVALIDE: "Numéro de téléphone invalide.", ADRESSE_MANQUANTE: "L'adresse est manquante.", NOM_MANQUANT: "Le nom est manquant.", AVANCE_INVALIDE: "Le montant envoyé est invalide.", REF_MANQUANTE: "Écrivez la référence de la transaction.", PACK_INCONNU: "Un des produits n'est plus disponible. Actualisez la page.", QUANTITE_INVALIDE: "Quantité invalide.", TROP_DE_COMMANDES: "Vous avez déjà passé plusieurs commandes récemment avec ce numéro. Appelez-nous ou écrivez-nous sur WhatsApp pour la suite.", QUANTITE_TROP_GRANDE: "Quantité trop grande pour une commande en ligne (30 articles maximum par produit). Appelez-nous ou écrivez-nous sur WhatsApp." };
     for (var k in c) { if (t.indexOf(k) === 0) { return c[k]; } }
     return "";
   }
