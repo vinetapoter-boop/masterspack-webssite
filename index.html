@@ -316,6 +316,14 @@
   @keyframes waEntre { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
   @keyframes waPulse { 0% { box-shadow: 0 10px 26px rgba(21,75,94,.28), 0 0 0 0 rgba(37,211,102,.55); } 70% { box-shadow: 0 10px 26px rgba(21,75,94,.28), 0 0 0 16px rgba(37,211,102,0); } 100% { box-shadow: 0 10px 26px rgba(21,75,94,.28), 0 0 0 0 rgba(37,211,102,0); } }
   @media (max-width: 520px) { .wa-flottant { right: 14px; bottom: 14px; height: 54px; min-width: 54px; } }
+
+  /* ---- Mobile : l'image du hero reste sous le texte et les boutons ---- */
+  @keyframes mpKenMobile { from { transform: scale(1); } to { transform: scale(1.08); } }
+  @media (max-width: 880px) {
+    .hero { padding-bottom: calc(66vw + 30px); }
+    .hero::after { transform-origin: 82% 0; animation: fondu 1.6s ease both, mpKenMobile 28s 1.6s ease-in-out infinite alternate; }
+    .hero .boutons { position: relative; z-index: 3; }
+  }
 </style>
 </head>
 <body>
@@ -480,6 +488,7 @@
         <p>Ouest Foire, derrière la Case des Tout-petits, à 500 m sur la route vers le marché Serigne Fallou, Dakar</p>
         <p><a href="tel:+221774570737">+221 77 457 07 37</a><br><a href="mailto:masterspack221@gmail.com">masterspack221@gmail.com</a><br><a href="https://www.snapchat.com/add/masters_pack" target="_blank" rel="noopener">Snapchat @masters_pack</a><br><a id="waPied" href="#">WhatsApp</a></p>
       </div>
+    </div>
     <p class="copie">© 2026 Masters Pack - Powered by <b>Greentic</b></p>
   </div>
 </footer>
