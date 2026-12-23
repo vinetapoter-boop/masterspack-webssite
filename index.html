@@ -156,10 +156,6 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 
   /* ---- Gammes, contact, pied de page, cookies ---- */
-  .gammes { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
-  .gammes li { background: #fff; border: 1px solid #ecdcd2; border-top: 3px solid var(--bleu); border-radius: 16px; padding: 20px 20px 18px; }
-  .gammes h3 { font-size: 24px; margin-bottom: 6px; }
-  .gammes p { margin: 0; color: #5c4a4d; font-size: 15px; }
   .contact-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 26px; }
   .contact-carte { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 16px 40px rgba(217,90,20,.12); }
   .contact-carte h3 { font-size: 26px; margin-bottom: 10px; }
@@ -261,6 +257,14 @@
   .vis, .qv-vis { position: relative; overflow: hidden; }
   .photo-p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #fff; }
   .vis .etiq, .vis .apercu { z-index: 2; }
+
+  /* ---- Gammes : petites pastilles cliquables ---- */
+  .gammes-sec { padding: 34px 0 12px; }
+  .gammes-sec .titre { font-size: 34px; margin-bottom: 4px; }
+  .gammes-sec .sous { margin: 0 0 14px; font-size: 16px; }
+  .gammes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .gammes a { display: inline-block; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); text-decoration: none; font-size: 15px; font-weight: 500; transition: background .25s, color .25s, transform .25s; }
+  .gammes a:hover, .gammes a:focus-visible { background: var(--bleu); color: #fff; transform: translateY(-2px); }
 </style>
 </head>
 <body>
@@ -290,11 +294,11 @@
     </div>
   </div>
 
-  <section id="gammes">
+  <section id="gammes" class="gammes-sec">
     <div class="wrap">
-      <div class="tete"><div><h2 class="titre">Emballages alimentaires et cosmétiques</h2><p class="sous">Masters Pack, packaging et emballages à Dakar : tout ce qu'il faut pour présenter, protéger et livrer vos produits.</p></div></div>
-      <ul class="gammes"><li><h3>Barquettes</h3><p>Pour les plats, les repas et la vente à emporter.</p></li><li><h3>Pots vides</h3><p>Pour les préparations alimentaires et cosmétiques.</p></li><li><h3>Doypack</h3><p>Sachets souples en kraft, aluminium ou plastique.</p></li><li><h3>Emballages cadeaux</h3><p>Pour offrir et présenter vos produits.</p></li><li><h3>Boîtes et boxes pâtisserie</h3><p>Boxes jetables pour vos gâteaux et pâtisseries.</p></li><li><h3>Gobelets</h3><p>Pour vos boissons, sur place ou à emporter.</p></li><li><h3>Sachets de livraison</h3><p>Pour protéger et remettre vos commandes.</p></li></ul>
-      <p style="text-align:center;margin-top:26px"><a class="btn" href="#boutique">Voir la boutique</a></p>
+      <h2 class="titre">Emballages alimentaires et cosmétiques</h2>
+      <p class="sous">Masters Pack, packaging et emballages à Dakar. Choisissez une catégorie :</p>
+      <ul class="gammes" id="gammes-liste" aria-label="Catégories de produits"><li><a href="#boutique" data-c="Barquettes">Barquettes</a></li><li><a href="#boutique" data-c="Pots vides">Pots vides</a></li><li><a href="#boutique" data-c="Doypack">Doypack</a></li><li><a href="#boutique" data-c="Emballages cadeaux">Emballages cadeaux</a></li><li><a href="#boutique" data-c="Boîtes et boxes pâtisserie">Boîtes et boxes pâtisserie</a></li><li><a href="#boutique" data-c="Gobelets">Gobelets</a></li><li><a href="#boutique" data-c="Sachets de livraison">Sachets de livraison</a></li></ul>
     </div>
   </section>
 
@@ -479,7 +483,20 @@
       });
   }
   function produit(id) { return CAT.find(function (p) { return p.id === Number(id); }); }
-  function categorieDe(p) { return p.type === "article" ? (p.categorie || "Autres") : "Packs"; }
+  var CATS_FIXES = ["Barquettes", "Pots vides", "Doypack", "Emballages cadeaux", "Boîtes et boxes pâtisserie", "Gobelets", "Sachets de livraison"];
+  function categorieDe(p) {
+    if (p.type !== "article") { return "Packs"; }
+    var c = norm(p.categorie || "");
+    if (c.indexOf("barquette") >= 0) { return "Barquettes"; }
+    if (c.indexOf("pot") >= 0) { return "Pots vides"; }
+    if (c.indexOf("doypack") >= 0) { return "Doypack"; }
+    if (c.indexOf("cadeau") >= 0) { return "Emballages cadeaux"; }
+    if (c.indexOf("boite") >= 0 || c.indexOf("box") >= 0 || c.indexOf("patisserie") >= 0) { return "Boîtes et boxes pâtisserie"; }
+    if (c.indexOf("gobelet") >= 0) { return "Gobelets"; }
+    if (c.indexOf("sachet") >= 0) { return "Sachets de livraison"; }
+    if (c.indexOf("bouteille") >= 0) { return "Bouteilles"; }
+    return "Autres";
+  }
   function specs(p) {
     var t = [];
     if (p.volume_ml) { t.push(nb(p.volume_ml) + " ml"); }
@@ -533,9 +550,11 @@
     $("grilleUne").innerHTML = liste.length ? liste.map(function (p) { return carte(p, true); }).join("") : '<p class="etat">La sélection arrive bientôt.</p>';
   }
   function afficherBoutique() {
-    var cats = [], vus = {};
-    CAT.forEach(function (p) { var c = categorieDe(p); if (!vus[c]) { vus[c] = 1; cats.push(c); } });
-    if (etat.cat !== "tous" && !vus[etat.cat]) { etat.cat = "tous"; }
+    var presentes = {};
+    CAT.forEach(function (p) { presentes[categorieDe(p)] = 1; });
+    var cats = (presentes["Packs"] ? ["Packs"] : []).concat(CATS_FIXES);
+    ["Bouteilles", "Autres"].forEach(function (c) { if (presentes[c]) { cats.push(c); } });
+    if (etat.cat !== "tous" && cats.indexOf(etat.cat) < 0) { etat.cat = "tous"; }
     $("cats").innerHTML = ["tous"].concat(cats).map(function (c) {
       var n = c === "tous" ? CAT.length : CAT.filter(function (p) { return categorieDe(p) === c; }).length;
       return '<li><button type="button" data-c="' + esc(c) + '" aria-pressed="' + (etat.cat === c) + '"><span>' + (c === "tous" ? "Tous les produits" : esc(c)) + "</span><em>" + n + "</em></button></li>";
@@ -568,7 +587,8 @@
     var d = (etat.page - 1) * PAR_PAGE, f = Math.min(d + PAR_PAGE, total);
     $("compte").textContent = !total ? "" : (total === 1 ? "Affichage de l'unique résultat" : (pages === 1 ? "Affichage des " + total + " résultats" : "Affichage de " + (d + 1) + "–" + f + " sur " + total + " résultats"));
     $("grille").className = "grille" + (etat.vue === "liste" ? " liste" : "");
-    $("grille").innerHTML = total ? liste.slice(d, f).map(function (p) { return carte(p, false); }).join("") : '<p class="etat">Aucun produit ne correspond à votre recherche.</p>';
+    $("grille").innerHTML = total ? liste.slice(d, f).map(function (p) { return carte(p, false); }).join("") :
+      ((etat.cat !== "tous" && !presentes[etat.cat]) ? '<p class="etat">Pas encore de produit en ligne dans « ' + esc(etat.cat) + ' ». <a href="' + wa("Bonjour Masters Pack, je cherche : " + etat.cat + ".") + '" target="_blank" rel="noopener">Demandez-nous sur WhatsApp</a>, nous pouvons vous le proposer.</p>' : '<p class="etat">Aucun produit ne correspond à votre recherche.</p>');
     var h = "";
     if (pages > 1) {
       h += '<button type="button" data-p="' + (etat.page - 1) + '"' + (etat.page === 1 ? " disabled" : "") + ' aria-label="Page précédente">‹</button>';
@@ -582,6 +602,12 @@
   function aHautDeBoutique() { var el = $("boutique"); if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: "smooth", block: "start" }); } }
   function choisirCat(c) { etat.cat = c; etat.page = 1; afficherBoutique(); $("lateral").classList.remove("ouvert"); $("btnFiltres").setAttribute("aria-expanded", "false"); }
   $("cats").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-c]"); if (b) { choisirCat(b.getAttribute("data-c")); } });
+  $("gammes-liste").addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-c]"); if (!a) { return; }
+    e.preventDefault();
+    etat.q = ""; etat.max = null; etat.stock = false; $("rech").value = ""; $("soloStock").checked = false;
+    choisirCat(a.getAttribute("data-c")); aHautDeBoutique();
+  });
   $("filBoutique").addEventListener("click", function () { etat.cat = "tous"; etat.page = 1; afficherBoutique(); });
   $("rech").addEventListener("input", function () { etat.q = this.value; etat.page = 1; afficherBoutique(); });
   $("tri").addEventListener("change", function () { etat.tri = this.value; etat.page = 1; afficherBoutique(); });
