@@ -913,7 +913,7 @@
     }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
     function suivre(el, i) { if (el.classList.contains("rev") || el.closest(".ecran")) { return; } el.classList.add("rev"); el.style.setProperty("--d", (Math.min(i, 8) * .07) + "s"); obs.observe(el); }
     function lot(sel) { document.querySelectorAll(sel).forEach(function (el, i) { suivre(el, i); }); }
-    lot("section .titre, section .sous, .fil, .lateral, .barre, .pagination, #commander .wrap > *, .pied-grille > *, .copie");
+    lot("section .titre, section .sous, .fil, .lateral, .barre, .pagination, #commander .wrap > *");
     // cartes produit : elles arrivent après le chargement du catalogue
     ["grille", "grilleUne"].forEach(function (id) {
       var zone = document.getElementById(id); if (!zone) { return; }
