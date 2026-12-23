@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>try{if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js')}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -12,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://masterspack-webssite.vercel.app/">
 <meta name="geo.region" content="SN-DK"><meta name="geo.placename" content="Dakar, Ouest Foire">
 <meta name="author" content="Masters Pack">
-<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_SN"><meta property="og:site_name" content="Masters Pack">
 <meta property="og:title" content="Masters Pack Dakar | Emballages alimentaires et cosmétiques">
 <meta property="og:description" content="Barquettes, pots vides, doypack, gobelets, boîtes pâtisserie et sachets de livraison. Ouest Foire, Dakar.">
@@ -265,6 +266,47 @@
   .gammes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .gammes a { display: inline-block; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); text-decoration: none; font-size: 15px; font-weight: 500; transition: background .25s, color .25s, transform .25s; }
   .gammes a:hover, .gammes a:focus-visible { background: var(--bleu); color: #fff; transform: translateY(-2px); }
+
+  /* ---- Écran d'accueil : seulement le hero et les catégories ---- */
+  :root { --hh: 71px; }
+  .ecran { display: flex; flex-direction: column; min-height: calc(100vh - var(--hh)); min-height: calc(100svh - var(--hh)); }
+  .ecran .hero { flex: 1 0 auto; min-height: 0; }
+  .ecran .gammes-sec { flex: none; padding: 22px 0 28px; background: var(--ivoire); }
+  .ecran .gammes-sec .titre { font-size: 30px; }
+
+  /* ---- Animations ---- */
+  @keyframes mpMonte { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes mpKen { from { transform: scale(1.03); } to { transform: scale(1.12) translate(-2%, -1.2%); } }
+  @keyframes mpPulse { 0% { box-shadow: 0 0 0 0 rgba(29,98,120,.4); } 70% { box-shadow: 0 0 0 14px rgba(29,98,120,0); } 100% { box-shadow: 0 0 0 0 rgba(29,98,120,0); } }
+  @keyframes mpOuvre { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+  .hero h1 { animation: mpMonte .9s .15s cubic-bezier(.2,.7,.2,1) both; }
+  .hero p.intro { animation: mpMonte .9s .35s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .boutons { animation: mpMonte .9s .55s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .boutons .btn:first-child { animation: mpPulse 2.8s 2s infinite; }
+  .hero::after { transform-origin: 72% 50%; will-change: transform; animation: fondu 1.6s ease both, mpKen 28s 1.6s ease-in-out infinite alternate; }
+  .ecran .gammes-sec .titre { animation: mpMonte .8s .75s both; }
+  .ecran .gammes-sec .sous { animation: mpMonte .8s .85s both; }
+  .gammes li { animation: mpMonte .6s both; }
+  .gammes li:nth-child(1) { animation-delay: .95s; } .gammes li:nth-child(2) { animation-delay: 1.02s; } .gammes li:nth-child(3) { animation-delay: 1.09s; }
+  .gammes li:nth-child(4) { animation-delay: 1.16s; } .gammes li:nth-child(5) { animation-delay: 1.23s; } .gammes li:nth-child(6) { animation-delay: 1.3s; } .gammes li:nth-child(7) { animation-delay: 1.37s; }
+  header { transition: box-shadow .3s; }
+  header.ombre { box-shadow: 0 8px 26px rgba(21,75,94,.12); }
+  .btn { transition: transform .25s, box-shadow .25s, background .25s, color .25s; }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(29,98,120,.22); }
+  .produit { transition: transform .35s, box-shadow .35s; }
+  .produit:hover { transform: translateY(-6px); box-shadow: 0 18px 38px rgba(217,90,20,.16); }
+  .vis svg { transition: transform .5s; }
+  .produit:hover .vis svg { transform: scale(1.08) rotate(-2deg); }
+  .qv-boite { animation: mpOuvre .35s cubic-bezier(.2,.7,.2,1) both; }
+  .js .rev { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+  .js .rev.vu { opacity: 1; transform: none; }
+  @media (min-width: 881px) {
+    .hero::after { top: -60px; bottom: -60px; translate: 0 var(--py, 0px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .rev { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -281,6 +323,7 @@
 </header>
 
 <main id="haut">
+  <div class="ecran">
   <div class="hero">
     <div class="wrap">
       <div>
@@ -301,6 +344,7 @@
       <ul class="gammes" id="gammes-liste" aria-label="Catégories de produits"><li><a href="#boutique" data-c="Barquettes">Barquettes</a></li><li><a href="#boutique" data-c="Pots vides">Pots vides</a></li><li><a href="#boutique" data-c="Doypack">Doypack</a></li><li><a href="#boutique" data-c="Emballages cadeaux">Emballages cadeaux</a></li><li><a href="#boutique" data-c="Boîtes et boxes pâtisserie">Boîtes et boxes pâtisserie</a></li><li><a href="#boutique" data-c="Gobelets">Gobelets</a></li><li><a href="#boutique" data-c="Sachets de livraison">Sachets de livraison</a></li></ul>
     </div>
   </section>
+  </div>
 
   <section id="une">
     <div class="wrap">
@@ -821,6 +865,40 @@
     document.getElementById("gererCookies").addEventListener("click", function (e) { e.preventDefault(); b.hidden = false; });
     var wc = document.getElementById("waContact");
     if (wc && typeof wa === "function") { wc.href = wa("Bonjour Masters Pack, j'ai une question."); wc.target = "_blank"; wc.rel = "noopener"; }
+  })();
+</script>
+
+<script>
+  // ---- Dynamique du site : en-tête, parallaxe du hero, apparition au défilement ----
+  (function () {
+    var head = document.querySelector("header"), hero = document.querySelector(".hero");
+    var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function mesure() { document.documentElement.style.setProperty("--hh", head.offsetHeight + "px"); }
+    mesure(); window.addEventListener("resize", mesure); window.addEventListener("load", mesure);
+    var att = false;
+    function maj() {
+      att = false;
+      head.classList.toggle("ombre", window.scrollY > 8);
+      if (!reduit && hero && window.innerWidth > 880 && window.scrollY < 1200) { hero.style.setProperty("--py", (window.scrollY * .12) + "px"); }
+    }
+    window.addEventListener("scroll", function () { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true }); maj();
+    if (reduit || !("IntersectionObserver" in window)) { return; }
+    var obs = new IntersectionObserver(function (l) {
+      l.forEach(function (e) {
+        if (!e.isIntersecting) { return; }
+        var el = e.target; el.classList.add("vu"); obs.unobserve(el);
+        setTimeout(function () { el.classList.remove("rev", "vu"); el.style.removeProperty("--d"); }, 1400 + (parseFloat(el.style.getPropertyValue("--d")) || 0) * 1000);
+      });
+    }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+    function suivre(el, i) { if (el.classList.contains("rev") || el.closest(".ecran")) { return; } el.classList.add("rev"); el.style.setProperty("--d", (Math.min(i, 8) * .07) + "s"); obs.observe(el); }
+    function lot(sel) { document.querySelectorAll(sel).forEach(function (el, i) { suivre(el, i); }); }
+    lot("section .titre, section .sous, .fil, .lateral, .barre, .pagination, #commander .wrap > *, .pied-grille > *, .copie");
+    // cartes produit : elles arrivent après le chargement du catalogue
+    ["grille", "grilleUne"].forEach(function (id) {
+      var zone = document.getElementById(id); if (!zone) { return; }
+      function cartes() { var n = 0; zone.querySelectorAll(".produit").forEach(function (el) { suivre(el, n++); }); }
+      new MutationObserver(cartes).observe(zone, { childList: true }); cartes();
+    });
   })();
 </script>
 </body>
