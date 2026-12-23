@@ -256,6 +256,11 @@
     .qv-info h3 { font-size: 28px; }
   }
   @media (max-width: 520px) { .grille.liste .vis { width: 120px; } .grille.liste .bas { flex-direction: column; align-items: stretch; } }
+
+  /* ---- Photos du catalogue (dossier photos/catalogue) ---- */
+  .vis, .qv-vis { position: relative; overflow: hidden; }
+  .photo-p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #fff; }
+  .vis .etiq, .vis .apercu { z-index: 2; }
 </style>
 </head>
 <body>
@@ -504,11 +509,20 @@
     else if (c.indexOf("sachet") >= 0) { k = "sachet"; }
     return '<svg viewBox="0 0 64 64" fill="none" stroke="#1d6278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + ICONES[k] + "</svg>";
   }
+  var EXT_PHOTO = ["jpg", "png", "webp", "jpeg"];
+  window.essaiPhoto = function (img) {
+    var k = Number(img.getAttribute("data-i")) + 1;
+    if (k < EXT_PHOTO.length) { img.setAttribute("data-i", k); img.src = "/photos/catalogue/" + img.getAttribute("data-b") + "." + EXT_PHOTO[k]; }
+    else { img.remove(); }
+  };
+  function photoDe(p) {
+    return '<img class="photo-p" src="/photos/catalogue/' + refDe(p) + '.jpg" data-b="' + refDe(p) + '" data-i="0" alt="' + esc(p.nom) + '" loading="lazy" decoding="async" onerror="essaiPhoto(this)">';
+  }
   function refDe(p) { return "MP-" + String(p.id).padStart(4, "0"); }
   function carte(p, une) {
     var badge = (une ? '<span class="etiq une">À la une</span>' : "") +
       (p.stock <= 0 ? '<span class="etiq non">Épuisé</span>' : (p.stock <= 5 ? '<span class="etiq bas">Stock limité</span>' : ""));
-    return '<article class="produit" data-id="' + p.id + '"><div class="vis">' + badge + icone(p) + '<button type="button" class="apercu" data-id="' + p.id + '">Aperçu rapide</button></div><div class="corps"><p class="cat">' + esc(categorieDe(p)) + '</p><h3><a href="#boutique" class="lien-produit" data-id="' + p.id + '">' + esc(p.nom) + '</a></h3><p class="ref">Réf. ' + refDe(p) + "</p>" +
+    return '<article class="produit" data-id="' + p.id + '"><div class="vis">' + badge + icone(p) + photoDe(p) + '<button type="button" class="apercu" data-id="' + p.id + '">Aperçu rapide</button></div><div class="corps"><p class="cat">' + esc(categorieDe(p)) + '</p><h3><a href="#boutique" class="lien-produit" data-id="' + p.id + '">' + esc(p.nom) + '</a></h3><p class="ref">Réf. ' + refDe(p) + "</p>" +
       '<div class="specs">' + specs(p).map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</div>" +
       '<div class="bas"><span class="prix">' + fp(p.prix) + '</span><button type="button" class="btn petit ajout" data-id="' + p.id + '"' + (p.stock <= 0 ? " disabled" : "") + ">" + (p.stock <= 0 ? "Épuisé" : "Ajouter au panier") + "</button></div></div></article>";
   }
@@ -584,7 +598,7 @@
   function ouvrirQV(id) {
     var p = produit(id); if (!p) { return; }
     qvId = p.id; qvAvant = document.activeElement;
-    $("qvVis").innerHTML = icone(p);
+    $("qvVis").innerHTML = icone(p) + photoDe(p);
     $("qvCat").textContent = categorieDe(p); $("qvCat2").textContent = categorieDe(p);
     $("qvNom").textContent = p.nom; $("qvPrix").textContent = fp(p.prix); $("qvRef").textContent = refDe(p);
     $("qvStock").textContent = p.stock <= 0 ? "Épuisé" : (p.stock <= 5 ? "Plus que " + p.stock + " en stock" : "En stock");
