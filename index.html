@@ -175,6 +175,7 @@
   #cookies p { margin: 0 0 12px; }
   #cookies .rang { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   #cookies .btn { padding: 9px 20px; font-size: 14.5px; }
+  #cookies .btn-sec { background: #fff; color: var(--bleu); border: 1px solid var(--bleu); }
   #cookies a.lien { color: var(--bleu); }
   @media (max-width: 880px) { .contact-grille { grid-template-columns: 1fr; } .pied-grille { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .pied-grille { grid-template-columns: 1fr; } }
@@ -596,6 +597,11 @@
   function photoDe(p) {
     return '<img class="photo-p" src="/photos/catalogue/' + refDe(p) + '.jpg" data-b="' + refDe(p) + '" data-i="0" alt="' + esc(p.nom) + '" loading="lazy" decoding="async" onerror="essaiPhoto(this)">';
   }
+  function mpTrack(nom, params) { try { if (window.mpEvent) { window.mpEvent(nom, params); } } catch (e) {} }
+  function contenusPixel(items, valeur) {
+    var contents = items.map(function (it) { var p = produit(it.id); return { id: p ? refDe(p) : String(it.id), quantity: it.q, item_price: it.prix }; });
+    return { content_type: "product", content_ids: contents.map(function (c) { return c.id; }), contents: contents, value: valeur, currency: "XOF" };
+  }
   function refDe(p) { return "MP-" + String(p.id).padStart(4, "0"); }
   function carte(p, une) {
     var badge = (une ? '<span class="etiq une">À la une</span>' : "") +
@@ -695,8 +701,10 @@
     $("qvAjout").disabled = p.stock <= 0; $("qvAjout").textContent = p.stock <= 0 ? "Épuisé" : "Ajouter au panier";
     $("qvWa").href = wa("Bonjour Masters Pack, j'ai une question sur : " + p.nom + " (réf. " + refDe(p) + ").");
     $("qv").hidden = false; document.body.style.overflow = "hidden"; $("qvFermer").focus();
+    mpTrack("ViewContent", { content_type: "product", content_ids: [refDe(p)], content_name: p.nom, content_category: categorieDe(p), value: p.prix, currency: "XOF" });
+    try { history.replaceState(null, "", "?produit=" + refDe(p)); } catch (e) {}
   }
-  function fermerQV() { $("qv").hidden = true; document.body.style.overflow = ""; if (qvAvant && qvAvant.focus) { try { qvAvant.focus(); } catch (e) {} } }
+  function fermerQV() { try { if (location.search.indexOf("produit=") >= 0) { history.replaceState(null, "", location.pathname + location.hash); } } catch (e) {} $("qv").hidden = true; document.body.style.overflow = ""; if (qvAvant && qvAvant.focus) { try { qvAvant.focus(); } catch (e) {} } }
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest(".ajout")) { return; }
     var t = e.target.closest && e.target.closest(".apercu, .lien-produit, .produit .vis");
@@ -742,7 +750,9 @@
       return reste <= 0 ? "Stock maximum atteint : vous avez déjà tout le stock de " + p.nom + " dans votre panier." : "Stock insuffisant : il en reste " + reste + " pour " + p.nom + ".";
     }
     if (l) { l.quantite += q; } else { PANIER.push({ packId: p.id, quantite: q }); }
-    sauve(); majPanier(); return "";
+    sauve(); majPanier();
+    mpTrack("AddToCart", contenusPixel([{ id: p.id, q: q, prix: p.prix }], p.prix * q));
+    return "";
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".ajout");
@@ -840,6 +850,7 @@
     envoi = true; $("fcEnvoyer").disabled = true; m.className = "msg"; m.textContent = "Envoi en cours...";
     appel("commande_client", { p_data: data }).then(function (numero) {
       try { localStorage.setItem("mp_derniere", String(Date.now())); } catch (x) {}
+      mpTrack("Purchase", contenusPixel(ls.map(function (l) { return { id: l.packId, q: l.quantite, prix: l.prix }; }), t));
       var h = "<p>Merci ! Votre commande <b>n° " + esc(numero) + "</b> est bien reçue :<br>" + esc(resume) + " : <b>" + fp(t) + "</b>.</p>";
       h += md === "LIVRAISON" ? "<p>Vous paierez <b>" + fp(t) + "</b> au livreur. Nous vous appellerons pour confirmer.</p>"
         : "<p>Nous vérifions votre paiement de <b>" + fp(av) + "</b> (" + modeNom(md) + "), puis nous vous appelons. Reste à payer à la livraison : <b>" + fp(t - av) + "</b>.</p>";
@@ -858,11 +869,27 @@
 
   function charger() {
     return appel("packs_publics").then(function (liste) {
-      CAT = liste || []; ajuster(); afficherUne(); afficherBoutique(); majPanier();
+      CAT = liste || []; ajuster(); afficherUne(); afficherBoutique(); majPanier(); if (!urlLue) { urlLue = true; lireUrl(); }
     }).catch(function () {
       var h = '<p class="etat">La boutique est momentanément indisponible. Actualisez la page ou écrivez-nous sur WhatsApp.</p>';
       $("grille").innerHTML = h; $("grilleUne").innerHTML = h;
     });
+  }
+  $("panierBtn").addEventListener("click", function () {
+    var l = lignes(); if (l.length) { mpTrack("InitiateCheckout", contenusPixel(l.map(function (x) { return { id: x.packId, q: x.quantite, prix: x.prix }; }), total())); }
+  });
+  var urlLue = false;
+  function lireUrl() {
+    var q = new URLSearchParams(location.search), ref = (q.get("produit") || "").toUpperCase(), cat = q.get("cat");
+    if (cat) {
+      var tous = CATS_FIXES.concat(["Packs", "Bouteilles", "Autres"]), n = norm(cat);
+      var c = tous.filter(function (x) { return norm(x) === n || norm(x).indexOf(n) === 0; })[0];
+      if (c) { choisirCat(c); aHautDeBoutique(); }
+    }
+    if (ref) {
+      var p = CAT.filter(function (x) { return refDe(x) === ref; })[0];
+      if (p) { aHautDeBoutique(); setTimeout(function () { ouvrirQV(p.id); }, 450); }
+    }
   }
   majPanier();
   charger();
@@ -874,16 +901,44 @@
   <span class="wa-texte">Écrire sur WhatsApp</span>
 </a>
 <div id="cookies" role="dialog" aria-labelledby="cookiesTitre" aria-live="polite" hidden>
-  <p><b id="cookiesTitre">Vos données, simplement.</b><br>Ce site n'utilise ni cookies publicitaires ni outil de suivi. Il garde seulement votre panier sur votre appareil pour fonctionner. <a class="lien" href="/politique-cookies.html">En savoir plus</a></p>
-  <div class="rang"><button type="button" class="btn" id="cookiesOk">J'ai compris</button></div>
+  <p><b id="cookiesTitre">Vos données, simplement.</b><br><span id="cookiesTexte">Ce site n'utilise ni cookies publicitaires ni outil de suivi. Il garde seulement votre panier sur votre appareil pour fonctionner.</span> <a class="lien" href="/politique-cookies.html">En savoir plus</a></p>
+  <div class="rang"><button type="button" class="btn" id="cookiesOk">J'ai compris</button><button type="button" class="btn btn-sec" id="cookiesNon" hidden>Refuser</button></div>
 </div>
 <script>
+  // ---- Cookies et mesure publicitaire Meta ----
+  // Pour activer les publicités Meta : colle l'identifiant du Pixel entre les guillemets (chiffres seulement). Vide = aucun suivi.
+  var META_PIXEL_ID = "";
   (function () {
-    var b = document.getElementById("cookies");
-    function vu() { try { return localStorage.getItem("mp_cookies") === "ok"; } catch (e) { return false; } }
-    if (!vu()) { b.hidden = false; }
-    document.getElementById("cookiesOk").addEventListener("click", function () { try { localStorage.setItem("mp_cookies", "ok"); } catch (e) {} b.hidden = true; });
+    var b = document.getElementById("cookies"), pixelOn = false;
+    function lire() { try { return localStorage.getItem("mp_cookies") || ""; } catch (e) { return ""; } }
+    function ecrire(v) { try { localStorage.setItem("mp_cookies", v); } catch (e) {} }
+    function chargerPixel() {
+      if (!META_PIXEL_ID || pixelOn) { return; }
+      pixelOn = true;
+      !function (f, b, e, v, n, t, s) { if (f.fbq) { return; } n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) { f._fbq = n; } n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      fbq("init", META_PIXEL_ID); fbq("track", "PageView");
+    }
+    window.mpEvent = function (nom, params) { if (pixelOn && window.fbq && lire() === "pub") { fbq("track", nom, params || {}); } };
+    if (META_PIXEL_ID) {
+      document.getElementById("cookiesTexte").textContent = "Avec votre accord, nous utilisons le Pixel Meta (Facebook et Instagram) pour mesurer l'efficacité de nos publicités. Sans votre accord, aucun suivi publicitaire n'est activé. Votre panier est gardé sur votre appareil pour que le site fonctionne.";
+      document.getElementById("cookiesOk").textContent = "Accepter";
+      document.getElementById("cookiesNon").hidden = false;
+    }
+    if (lire() === "pub") { chargerPixel(); }
+    if (!lire() || (META_PIXEL_ID && lire() === "ok")) { b.hidden = false; }   // si le Pixel est activé plus tard, on redemande
+    document.getElementById("cookiesOk").addEventListener("click", function () {
+      if (META_PIXEL_ID) { ecrire("pub"); chargerPixel(); if (window.fbq) { fbq("consent", "grant"); } } else { ecrire("ok"); }
+      b.hidden = true;
+    });
+    document.getElementById("cookiesNon").addEventListener("click", function () {
+      ecrire("non"); if (window.fbq) { fbq("consent", "revoke"); } b.hidden = true;
+    });
     document.getElementById("gererCookies").addEventListener("click", function (e) { e.preventDefault(); b.hidden = false; });
+    // clics WhatsApp et téléphone : événement « Contact »
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="wa.me"], a[href^="tel:"]');
+      if (a && window.mpEvent) { window.mpEvent("Contact", { content_name: a.href.indexOf("wa.me") >= 0 ? "WhatsApp" : "Téléphone" }); }
+    });
     var wc = document.getElementById("waContact");
     if (wc && typeof wa === "function") { wc.href = wa("Bonjour Masters Pack, j'ai une question."); wc.target = "_blank"; wc.rel = "noopener"; }
   })();
