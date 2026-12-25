@@ -588,19 +588,15 @@
     else if (c.indexOf("sachet") >= 0) { k = "sachet"; }
     return '<svg viewBox="0 0 64 64" fill="none" stroke="#1d6278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + ICONES[k] + "</svg>";
   }
-  var EXT_PHOTO = ["jpg", "png", "webp", "jpeg"];
+  function sourcesPhoto(ref) {
+    return [SB_URL + "/storage/v1/object/public/catalogue/" + ref + ".jpg", "/photos/catalogue/" + ref + ".jpg", "/photos/catalogue/" + ref + ".png", "/photos/catalogue/" + ref + ".webp", "/photos/catalogue/" + ref + ".jpeg"];
+  }
   window.essaiPhoto = function (img) {
-    var k = Number(img.getAttribute("data-i")) + 1;
-    if (k < EXT_PHOTO.length) { img.setAttribute("data-i", k); img.src = "/photos/catalogue/" + img.getAttribute("data-b") + "." + EXT_PHOTO[k]; }
-    else { img.remove(); }
+    var l = sourcesPhoto(img.getAttribute("data-b")), k = Number(img.getAttribute("data-i")) + 1;
+    if (k < l.length) { img.setAttribute("data-i", k); img.src = l[k]; } else { img.remove(); }
   };
   function photoDe(p) {
-    return '<img class="photo-p" src="/photos/catalogue/' + refDe(p) + '.jpg" data-b="' + refDe(p) + '" data-i="0" alt="' + esc(p.nom) + '" loading="lazy" decoding="async" onerror="essaiPhoto(this)">';
-  }
-  function mpTrack(nom, params) { try { if (window.mpEvent) { window.mpEvent(nom, params); } } catch (e) {} }
-  function contenusPixel(items, valeur) {
-    var contents = items.map(function (it) { var p = produit(it.id); return { id: p ? refDe(p) : String(it.id), quantity: it.q, item_price: it.prix }; });
-    return { content_type: "product", content_ids: contents.map(function (c) { return c.id; }), contents: contents, value: valeur, currency: "XOF" };
+    return '<img class="photo-p" src="' + sourcesPhoto(refDe(p))[0] + '" data-b="' + refDe(p) + '" data-i="0" alt="' + esc(p.nom) + '" loading="lazy" decoding="async" onerror="essaiPhoto(this)">';
   }
   function refDe(p) { return "MP-" + String(p.id).padStart(4, "0"); }
   function carte(p, une) {
