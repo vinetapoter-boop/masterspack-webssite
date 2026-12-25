@@ -8,6 +8,8 @@ function csv(v) { v = String(v == null ? "" : v).replace(/\r?\n/g, " "); return 
 function nombre(n) { return String(n).replace(".", ","); }
 
 async function photoDe(base, ref) {
+  const stock = SB_URL + "/storage/v1/object/public/catalogue/" + ref + ".jpg";   // photo envoyée depuis l'application
+  try { const r0 = await fetch(stock, { method: "HEAD" }); if (r0.ok) { return stock; } } catch (e) {}
   for (const ext of EXTENSIONS) {
     const url = base + "/photos/catalogue/" + ref + "." + ext;
     try { const r = await fetch(url, { method: "HEAD" }); if (r.ok) { return url; } } catch (e) {}
