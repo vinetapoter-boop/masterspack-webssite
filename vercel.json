@@ -1,6 +1,3 @@
 {
-  "rewrites": [
-    { "source": "/feed.csv", "destination": "/api/feed" },
-    { "source": "/photos/catalogue/MP-:id(\\d+).jpg", "destination": "/api/photo?id=:id" }
-  ]
+  "rewrites": [{ "source": "/feed.csv", "destination": "/api/feed" }]
 }
