@@ -36,7 +36,8 @@ module.exports = async (req, res) => {
       if (p.volume_ml) { specs.push(nombre(p.volume_ml) + " ml"); }
       if (p.longueur_cm && p.largeur_cm) { specs.push(nombre(p.longueur_cm) + " x " + nombre(p.largeur_cm) + " cm"); }
       if (p.poids_g) { specs.push(nombre(p.poids_g) + " g"); }
-      const desc = p.nom + (p.categorie && p.nom.toLowerCase().indexOf(p.categorie.toLowerCase()) < 0 ? " - " + p.categorie : "") + (specs.length ? " - " + specs.join(", ") : "") + ". Masters Pack, emballages à Dakar.";
+      const contenu = Array.isArray(p.composition) && p.composition.length ? " Contient : " + p.composition.map((c) => c.quantite + " x " + c.article).join(", ") + "." : "";
+      const desc = p.nom + (p.categorie && p.nom.toLowerCase().indexOf(p.categorie.toLowerCase()) < 0 ? " - " + p.categorie : "") + (specs.length ? " - " + specs.join(", ") : "") + "." + contenu + " Masters Pack, emballages à Dakar.";
       lignes.push([ref, p.nom, desc, p.stock > 0 ? "in stock" : "out of stock", "new", Math.round(p.prix) + " XOF", base + "/?produit=" + ref, image, "Masters Pack"].map(csv).join(","));
     }
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
