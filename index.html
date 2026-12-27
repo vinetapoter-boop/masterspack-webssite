@@ -93,9 +93,6 @@
   .corps .cat { margin: 0; font-size: 12px; letter-spacing: .04em; color: var(--rose-fonce); }
   .corps h3 { font-size: 24px; }
   .specs { display: flex; flex-wrap: wrap; gap: 5px; min-height: 24px; }
-  .contenu { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--gris); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .contenu b { font-weight: 600; }
-  .qv .contenu { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: 14px; }
   .specs span { font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: #fdebdc; color: #6b4a50; }
   .bas { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
   .prix { font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; font-weight: 600; }
@@ -328,6 +325,8 @@
     .hero::after { transform-origin: 82% 0; animation: fondu 1.6s ease both, mpKenMobile 28s 1.6s ease-in-out infinite alternate; }
     .hero .boutons { position: relative; z-index: 3; }
   }
+  .qv-compo-t { margin: 4px 0 4px; font-weight: 500; color: var(--bleu-fonce); }
+  .qv-compo ul { margin: 0; padding-left: 20px; font-size: 15px; color: #5c4a4d; }
 </style>
 </head>
 <body>
@@ -509,7 +508,7 @@
       <p class="prix" id="qvPrix"></p>
       <p class="qv-stock" id="qvStock"></p>
       <div class="specs" id="qvSpecs"></div>
-      <div id="qvContenu"></div>
+      <div class="qv-compo" id="qvCompo"></div>
       <div class="qv-achat">
         <div class="qte"><button type="button" id="qvMoins" aria-label="Diminuer la quantité">−</button><input type="number" id="qvQte" min="1" value="1" inputmode="numeric" aria-label="Quantité"><button type="button" id="qvPlus" aria-label="Augmenter la quantité">+</button></div>
         <button type="button" class="btn" id="qvAjout">Ajouter au panier</button>
@@ -563,11 +562,6 @@
     if (c.indexOf("bouteille") >= 0) { return "Bouteilles"; }
     return "Autres";
   }
-  // Contenu d'un pack composé : « Contient : 2 × Pot 50ml, 1 × Sachet »
-  function contenuHtml(p) {
-    if (!p.composition || !p.composition.length) { return ""; }
-    return '<p class="contenu"><b>Contient :</b> ' + p.composition.map(function (c) { return esc(c.quantite + " × " + c.article); }).join(", ") + "</p>";
-  }
   function specs(p) {
     var t = [];
     if (p.volume_ml) { t.push(nb(p.volume_ml) + " ml"); }
@@ -597,26 +591,22 @@
     else if (c.indexOf("sachet") >= 0) { k = "sachet"; }
     return '<svg viewBox="0 0 64 64" fill="none" stroke="#1d6278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + ICONES[k] + "</svg>";
   }
-  var EXT_PHOTO = ["jpg", "png", "webp", "jpeg"];
+  function sourcesPhoto(ref) {
+    return [SB_URL + "/storage/v1/object/public/catalogue/" + ref + ".jpg", "/photos/catalogue/" + ref + ".jpg", "/photos/catalogue/" + ref + ".png", "/photos/catalogue/" + ref + ".webp", "/photos/catalogue/" + ref + ".jpeg"];
+  }
   window.essaiPhoto = function (img) {
-    var k = Number(img.getAttribute("data-i")) + 1;
-    if (k < EXT_PHOTO.length) { img.setAttribute("data-i", k); img.src = "/photos/catalogue/" + img.getAttribute("data-b") + "." + EXT_PHOTO[k]; }
-    else { img.remove(); }
+    var l = sourcesPhoto(img.getAttribute("data-b")), k = Number(img.getAttribute("data-i")) + 1;
+    if (k < l.length) { img.setAttribute("data-i", k); img.src = l[k]; } else { img.remove(); }
   };
   function photoDe(p) {
-    return '<img class="photo-p" src="/photos/catalogue/' + refDe(p) + '.jpg" data-b="' + refDe(p) + '" data-i="0" alt="' + esc(p.nom) + '" loading="lazy" decoding="async" onerror="essaiPhoto(this)">';
-  }
-  function mpTrack(nom, params) { try { if (window.mpEvent) { window.mpEvent(nom, params); } } catch (e) {} }
-  function contenusPixel(items, valeur) {
-    var contents = items.map(function (it) { var p = produit(it.id); return { id: p ? refDe(p) : String(it.id), quantity: it.q, item_price: it.prix }; });
-    return { content_type: "product", content_ids: contents.map(function (c) { return c.id; }), contents: contents, value: valeur, currency: "XOF" };
+    return '<img class="photo-p" src="' + sourcesPhoto(refDe(p))[0] + '" data-b="' + refDe(p) + '" data-i="0" alt="' + esc(p.nom) + '" loading="lazy" decoding="async" onerror="essaiPhoto(this)">';
   }
   function refDe(p) { return "MP-" + String(p.id).padStart(4, "0"); }
   function carte(p, une) {
     var badge = (une ? '<span class="etiq une">À la une</span>' : "") +
       (p.stock <= 0 ? '<span class="etiq non">Épuisé</span>' : (p.stock <= 5 ? '<span class="etiq bas">Stock limité</span>' : ""));
     return '<article class="produit" data-id="' + p.id + '"><div class="vis">' + badge + icone(p) + photoDe(p) + '<button type="button" class="apercu" data-id="' + p.id + '">Aperçu rapide</button></div><div class="corps"><p class="cat">' + esc(categorieDe(p)) + '</p><h3><a href="#boutique" class="lien-produit" data-id="' + p.id + '">' + esc(p.nom) + '</a></h3><p class="ref">Réf. ' + refDe(p) + "</p>" +
-      '<div class="specs">' + specs(p).map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</div>" + contenuHtml(p) +
+      '<div class="specs">' + specs(p).map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</div>" +
       '<div class="bas"><span class="prix">' + fp(p.prix) + '</span><button type="button" class="btn petit ajout" data-id="' + p.id + '"' + (p.stock <= 0 ? " disabled" : "") + ">" + (p.stock <= 0 ? "Épuisé" : "Ajouter au panier") + "</button></div></div></article>";
   }
 
@@ -706,7 +696,7 @@
     $("qvStock").textContent = p.stock <= 0 ? "Épuisé" : (p.stock <= 5 ? "Plus que " + p.stock + " en stock" : "En stock");
     $("qvStock").className = "qv-stock" + (p.stock <= 0 ? " non" : (p.stock <= 5 ? " bas" : ""));
     $("qvSpecs").innerHTML = specs(p).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
-    $("qvContenu").innerHTML = contenuHtml(p);
+    $("qvCompo").innerHTML = (p.composition && p.composition.length) ? '<p class="qv-compo-t">Contenu du pack</p><ul>' + p.composition.map(function (c) { return "<li>" + c.quantite + " × " + esc(c.article) + "</li>"; }).join("") + "</ul>" : "";
     $("qvQte").value = 1; $("qvQte").max = Math.max(p.stock, 1);
     $("qvAjout").disabled = p.stock <= 0; $("qvAjout").textContent = p.stock <= 0 ? "Épuisé" : "Ajouter au panier";
     $("qvWa").href = wa("Bonjour Masters Pack, j'ai une question sur : " + p.nom + " (réf. " + refDe(p) + ").");
