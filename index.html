@@ -327,6 +327,11 @@
   }
   .qv-compo-t { margin: 4px 0 4px; font-weight: 500; color: var(--bleu-fonce); }
   .qv-compo ul { margin: 0; padding-left: 20px; font-size: 15px; color: #5c4a4d; }
+  .compo { margin: 2px 0 0; font-size: 13.5px; color: #5c4a4d; line-height: 1.4; }
+  .qv-details { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 4px 0 0; font-size: 15px; }
+  .qv-details dt { color: var(--gris); }
+  .qv-details dd { margin: 0; color: var(--texte); font-weight: 500; }
+  .qv-info .specs { display: block; }
 </style>
 </head>
 <body>
@@ -490,6 +495,8 @@
         <p class="pied-titre">Contact</p>
         <p>Ouest Foire, derrière la Case des Tout-petits, à 500 m sur la route vers le marché Serigne Fallou, Dakar</p>
         <p><a href="tel:+221774570737">+221 77 457 07 37</a><br><a href="mailto:masterspack221@gmail.com">masterspack221@gmail.com</a><br><a href="https://www.snapchat.com/add/masters_pack" target="_blank" rel="noopener">Snapchat @masters_pack</a><br><a id="waPied" href="#">WhatsApp</a></p>
+        <p id="piedOm" hidden>Paiement Orange Money : <b></b></p>
+        <p id="piedWave" hidden>Paiement Wave : <b></b></p>
       </div>
     </div>
     <p class="copie">© 2026 Masters Pack - Powered by <b>Greentic</b></p>
@@ -521,8 +528,8 @@
 <script>
   // ---- À MODIFIER ----
   var WHATSAPP = "221774570737";     // ton numéro WhatsApp, avec 221, sans + ni espaces
-  var NUM_OM = "77 000 00 00";       // ton numéro Orange Money
-  var NUM_WAVE = "77 000 00 00";     // ton numéro Wave
+  var NUM_OM = "77 457 07 37";       // ton numéro Orange Money
+  var NUM_WAVE = "77 457 07 37";     // ton numéro Wave
   var SB_URL = "https://fwawakvdmdiizuregtcu.supabase.co";
   var SB_KEY = "sb_publishable_-NKF-FnoepvB-9JowKhP1w_u-BhtWlK";   // clé publique
 
@@ -534,6 +541,12 @@
   function wa(texte) { return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texte); }
   $("waHero").href = wa("Bonjour Masters Pack, je souhaite un devis pour des contenants.");
   $("waPied").href = wa("Bonjour Masters Pack, j'ai une question.");
+
+  // Numéros de paiement en pied de page (cachés tant que ce sont des zéros)
+  [["piedOm", NUM_OM], ["piedWave", NUM_WAVE]].forEach(function (x) {
+    if (/000 00 00$/.test(x[1])) { return; }
+    $(x[0]).querySelector("b").textContent = x[1]; $(x[0]).hidden = false;
+  });
 
   // ---- Catalogue (lu en direct depuis Supabase) ----
   var CAT = [], etat = { cat: "tous", q: "", tri: "defaut", max: null, stock: false, vue: "grille", page: 1 }, PAR_PAGE = 12;
@@ -561,6 +574,16 @@
     if (c.indexOf("sachet") >= 0) { return "Sachets de livraison"; }
     if (c.indexOf("bouteille") >= 0) { return "Bouteilles"; }
     return "Autres";
+  }
+  function detailsDe(p) {
+    var d = [];
+    d.push(["Catégorie", categorieDe(p)]);
+    if (p.volume_ml) { d.push(["Contenance", nb(p.volume_ml) + " ml"]); }
+    if (p.longueur_cm && p.largeur_cm) { d.push(["Dimensions", nb(p.longueur_cm) + " × " + nb(p.largeur_cm) + " cm"]); }
+    else if (p.longueur_cm) { d.push(["Longueur", nb(p.longueur_cm) + " cm"]); }
+    else if (p.largeur_cm) { d.push(["Largeur", nb(p.largeur_cm) + " cm"]); }
+    if (p.poids_g) { d.push(["Poids", nb(p.poids_g) + " g"]); }
+    return d;
   }
   function specs(p) {
     var t = [];
@@ -601,11 +624,34 @@
   function photoDe(p) {
     return '<img class="photo-p" src="' + sourcesPhoto(refDe(p))[0] + '" data-b="' + refDe(p) + '" data-i="0" alt="' + esc(p.nom) + '" loading="lazy" decoding="async" onerror="essaiPhoto(this)">';
   }
+  // Suivi publicitaire (Meta) : ne doit JAMAIS gêner le site, quoi qu'il arrive
+  function mpTrack(nom, params) {
+    try {
+      if (typeof params === "function") { params = params(); }
+      if (window.mpEvent) { window.mpEvent(nom, params); }
+    } catch (e) {}
+  }
+  function contenusPixel(items, valeur) {
+    var contents = items.map(function (it) { var p = produit(it.id); return { id: p ? refDe(p) : String(it.id), quantity: it.q, item_price: it.prix }; });
+    return { content_type: "product", content_ids: contents.map(function (c) { return c.id; }), contents: contents, value: valeur, currency: "XOF" };
+  }
   function refDe(p) { return "MP-" + String(p.id).padStart(4, "0"); }
+  // Composition d'un pack, avec les détails de chaque article
+  function compoDe(p) {
+    var c = p.composition;
+    if (typeof c === "string") { try { c = JSON.parse(c); } catch (e) { c = null; } }
+    return Array.isArray(c) ? c : [];
+  }
+  function ligneCompo(c) {
+    var a = produit(c.articleId) || CAT.filter(function (x) { return x.type === "article" && x.nom === c.article; })[0];
+    var d = specs(a || c);
+    return c.quantite + " × " + esc(c.article || (a && a.nom) || "") + (d.length ? " (" + esc(d.join(", ")) + ")" : "");
+  }
   function carte(p, une) {
     var badge = (une ? '<span class="etiq une">À la une</span>' : "") +
       (p.stock <= 0 ? '<span class="etiq non">Épuisé</span>' : (p.stock <= 5 ? '<span class="etiq bas">Stock limité</span>' : ""));
     return '<article class="produit" data-id="' + p.id + '"><div class="vis">' + badge + icone(p) + photoDe(p) + '<button type="button" class="apercu" data-id="' + p.id + '">Aperçu rapide</button></div><div class="corps"><p class="cat">' + esc(categorieDe(p)) + '</p><h3><a href="#boutique" class="lien-produit" data-id="' + p.id + '">' + esc(p.nom) + '</a></h3><p class="ref">Réf. ' + refDe(p) + "</p>" +
+      (compoDe(p).length ? '<p class="compo">Contient : ' + compoDe(p).map(ligneCompo).join(", ") + "</p>" : "") +
       '<div class="specs">' + specs(p).map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</div>" +
       '<div class="bas"><span class="prix">' + fp(p.prix) + '</span><button type="button" class="btn petit ajout" data-id="' + p.id + '"' + (p.stock <= 0 ? " disabled" : "") + ">" + (p.stock <= 0 ? "Épuisé" : "Ajouter au panier") + "</button></div></div></article>";
   }
@@ -695,8 +741,8 @@
     $("qvNom").textContent = p.nom; $("qvPrix").textContent = fp(p.prix); $("qvRef").textContent = refDe(p);
     $("qvStock").textContent = p.stock <= 0 ? "Épuisé" : (p.stock <= 5 ? "Plus que " + p.stock + " en stock" : "En stock");
     $("qvStock").className = "qv-stock" + (p.stock <= 0 ? " non" : (p.stock <= 5 ? " bas" : ""));
-    $("qvSpecs").innerHTML = specs(p).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
-    $("qvCompo").innerHTML = (p.composition && p.composition.length) ? '<p class="qv-compo-t">Contenu du pack</p><ul>' + p.composition.map(function (c) { return "<li>" + c.quantite + " × " + esc(c.article) + "</li>"; }).join("") + "</ul>" : "";
+    $("qvSpecs").innerHTML = '<dl class="qv-details">' + detailsDe(p).map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>";
+    $("qvCompo").innerHTML = compoDe(p).length ? '<p class="qv-compo-t">Ce pack contient</p><ul>' + compoDe(p).map(function (c) { return "<li>" + ligneCompo(c) + "</li>"; }).join("") + "</ul>" : "";
     $("qvQte").value = 1; $("qvQte").max = Math.max(p.stock, 1);
     $("qvAjout").disabled = p.stock <= 0; $("qvAjout").textContent = p.stock <= 0 ? "Épuisé" : "Ajouter au panier";
     $("qvWa").href = wa("Bonjour Masters Pack, j'ai une question sur : " + p.nom + " (réf. " + refDe(p) + ").");
@@ -751,7 +797,7 @@
     }
     if (l) { l.quantite += q; } else { PANIER.push({ packId: p.id, quantite: q }); }
     sauve(); majPanier();
-    mpTrack("AddToCart", contenusPixel([{ id: p.id, q: q, prix: p.prix }], p.prix * q));
+    mpTrack("AddToCart", function () { return contenusPixel([{ id: p.id, q: q, prix: p.prix }], p.prix * q); });
     return "";
   }
   document.addEventListener("click", function (e) {
@@ -848,21 +894,22 @@
                  quartier: $("fcQuartier").value, adresse: adresse, paiementMode: md, avance: av, ref: ref, livreur: "" };
     var resume = ls.map(function (l) { return l.quantite + " × " + l.nom; }).join(", ");
     envoi = true; $("fcEnvoyer").disabled = true; m.className = "msg"; m.textContent = "Envoi en cours...";
+    function fini() { envoi = false; $("fcEnvoyer").disabled = false; }
     appel("commande_client", { p_data: data }).then(function (numero) {
       try { localStorage.setItem("mp_derniere", String(Date.now())); } catch (x) {}
-      mpTrack("Purchase", contenusPixel(ls.map(function (l) { return { id: l.packId, q: l.quantite, prix: l.prix }; }), t));
+      mpTrack("Purchase", function () { return contenusPixel(ls.map(function (l) { return { id: l.packId, q: l.quantite, prix: l.prix }; }), t); });
       var h = "<p>Merci ! Votre commande <b>n° " + esc(numero) + "</b> est bien reçue :<br>" + esc(resume) + " : <b>" + fp(t) + "</b>.</p>";
       h += md === "LIVRAISON" ? "<p>Vous paierez <b>" + fp(t) + "</b> au livreur. Nous vous appellerons pour confirmer.</p>"
         : "<p>Nous vérifions votre paiement de <b>" + fp(av) + "</b> (" + modeNom(md) + "), puis nous vous appelons. Reste à payer à la livraison : <b>" + fp(t - av) + "</b>.</p>";
       PANIER = []; sauve();
       ["fcNom", "fcTel", "fcAdresse", "fcRef"].forEach(function (id) { $(id).value = ""; }); $("fcAvance").value = 0; m.textContent = "";
-      $("fcOkTexte").innerHTML = h; $("fcOk").hidden = false; majPanier();
-      $("fcOk").scrollIntoView({ behavior: "smooth", block: "center" });
-      charger();
-    }).catch(function (err) {
+      $("fcOkTexte").innerHTML = h; $("fcOk").hidden = false; fini();
+      try { majPanier(); $("fcOk").scrollIntoView({ behavior: "smooth", block: "center" }); charger(); } catch (x) { console.error(x); }
+    }, function (err) {
+      fini(); console.error(err);
       m.className = "msg err";
-      m.textContent = erreurFr(err.message) || "Nous n'avons pas pu enregistrer votre commande. Vérifiez votre connexion ou écrivez-nous sur WhatsApp.";
-    }).then(function () { envoi = false; $("fcEnvoyer").disabled = false; });
+      m.textContent = erreurFr(err.message) || "Nous n'avons pas reçu la confirmation. Votre commande est peut-être déjà enregistrée : écrivez-nous sur WhatsApp avant de la renvoyer. (Détail : " + String(err.message).slice(0, 200) + ")";
+    }).catch(function (x) { fini(); console.error(x); m.className = "msg err"; m.textContent = "Commande envoyée, mais l'affichage a échoué. Ne la renvoyez pas, écrivez-nous sur WhatsApp. (Détail : " + String(x.message).slice(0, 200) + ")"; });
   });
   // un nouveau produit ajouté au panier après une commande réaffiche le formulaire
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".ajout")) { $("fcOk").hidden = true; majPanier(); } });
@@ -876,7 +923,7 @@
     });
   }
   $("panierBtn").addEventListener("click", function () {
-    var l = lignes(); if (l.length) { mpTrack("InitiateCheckout", contenusPixel(l.map(function (x) { return { id: x.packId, q: x.quantite, prix: x.prix }; }), total())); }
+    var l = lignes(); if (l.length) { mpTrack("InitiateCheckout", function () { return contenusPixel(l.map(function (x) { return { id: x.packId, q: x.quantite, prix: x.prix }; }), total()); }); }
   });
   var urlLue = false;
   function lireUrl() {
